@@ -883,8 +883,9 @@
       <div class="toolbar-row no-print">
         <nav class="nav-anchor-group" aria-label="功能區塊跳轉">
           <a href="#sec-loan" class="anchor-link is-active">1. 貸款與現金流試算</a>
-          <a href="#sec-reno" class="anchor-link">2. 裝潢工程參考費用</a>
-          <a href="#sec-plan" class="anchor-link">3. 房屋平面與 3D 透視圖</a>
+          <a href="#sec-life" class="anchor-link">2. 人生階段時間軸</a>
+          <a href="#sec-reno" class="anchor-link">3. 裝潢工程參考費用</a>
+          <a href="#sec-plan" class="anchor-link">4. 房屋平面與 3D 透視圖</a>
         </nav>
 
         <div class="preset-group" aria-label="台灣常見家庭情境預設">
@@ -1105,6 +1106,169 @@
             </div>
           </div>
 
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: 人生階段時間軸 -->
+    <section id="sec-life" class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="headline">人生階段<strong>時間軸壓力測試</strong></h2>
+          <p class="caption-sage">設定兩位成員的年齡、收入、退休時間，再加上小孩與生活支出，逐年看房貸壓力比何時變紅燈。房貸月付沿用上方貸款試算的結果。</p>
+        </div>
+      </div>
+
+      <div class="loan-grid">
+        <div class="panel card-container">
+          <h3 class="headline" style="margin-bottom: var(--space-md);">成員與家庭設定</h3>
+          <div class="inputs-stack">
+
+            <div class="field">
+              <label class="label" for="life-a-age">成員 A　目前年齡</label>
+              <div class="input-unit-wrap"><input type="number" id="life-a-age" class="input-control" min="18" max="80" step="1" value="35" oninput="lifeChanged()"><span class="input-unit">歲</span></div>
+            </div>
+            <div class="field-row">
+              <div class="field" style="flex:1;"><label class="label" for="life-a-income">A 月收入</label>
+                <div class="input-unit-wrap"><input type="number" id="life-a-income" class="input-control" min="0" max="100" step="0.5" value="7" oninput="lifeChanged()"><span class="input-unit">萬</span></div></div>
+              <div class="field" style="flex:1;"><label class="label" for="life-a-retire">A 退休年齡</label>
+                <div class="input-unit-wrap"><input type="number" id="life-a-retire" class="input-control" min="40" max="80" step="1" value="65" oninput="lifeChanged()"><span class="input-unit">歲</span></div></div>
+            </div>
+            <div class="field">
+              <label class="label" for="life-a-pension">A 退休後月收入（退休金、年金）</label>
+              <div class="input-unit-wrap"><input type="number" id="life-a-pension" class="input-control" min="0" max="50" step="0.5" value="2.5" oninput="lifeChanged()"><span class="input-unit">萬</span></div>
+            </div>
+
+            <hr class="divider-hairline">
+
+            <label class="checkbox-label">
+              <input type="checkbox" id="life-b-on" class="reno-checkbox" checked onchange="lifeChanged()">
+              <span>加入成員 B（關閉就是單人試算）</span>
+            </label>
+            <div id="life-b-box" class="inputs-stack">
+              <div class="field">
+                <label class="label" for="life-b-join">B 幾年後才開始有收入（結婚、回職場）</label>
+                <div class="input-unit-wrap"><input type="number" id="life-b-join" class="input-control" min="0" max="30" step="1" value="0" oninput="lifeChanged()"><span class="input-unit">年後</span></div>
+              </div>
+              <div class="field">
+                <label class="label" for="life-b-age">成員 B　目前年齡</label>
+                <div class="input-unit-wrap"><input type="number" id="life-b-age" class="input-control" min="18" max="80" step="1" value="33" oninput="lifeChanged()"><span class="input-unit">歲</span></div>
+              </div>
+              <div class="field-row">
+                <div class="field" style="flex:1;"><label class="label" for="life-b-income">B 月收入</label>
+                  <div class="input-unit-wrap"><input type="number" id="life-b-income" class="input-control" min="0" max="100" step="0.5" value="6" oninput="lifeChanged()"><span class="input-unit">萬</span></div></div>
+                <div class="field" style="flex:1;"><label class="label" for="life-b-retire">B 退休年齡</label>
+                  <div class="input-unit-wrap"><input type="number" id="life-b-retire" class="input-control" min="40" max="80" step="1" value="65" oninput="lifeChanged()"><span class="input-unit">歲</span></div></div>
+              </div>
+              <div class="field">
+                <label class="label" for="life-b-pension">B 退休後月收入</label>
+                <div class="input-unit-wrap"><input type="number" id="life-b-pension" class="input-control" min="0" max="50" step="0.5" value="2" oninput="lifeChanged()"><span class="input-unit">萬</span></div>
+              </div>
+            </div>
+
+            <hr class="divider-hairline">
+
+            <div class="field">
+              <label class="label" for="life-raise">每年加薪比例（退休前）</label>
+              <div class="input-unit-wrap"><input type="number" id="life-raise" class="input-control" min="-5" max="10" step="0.5" value="2" oninput="lifeChanged()"><span class="input-unit">%</span></div>
+            </div>
+            <div class="field">
+              <label class="label" for="life-living">每月家庭生活支出（不含房貸）</label>
+              <div class="input-unit-wrap"><input type="number" id="life-living" class="input-control" min="0" max="50" step="0.5" value="4" oninput="lifeChanged()"><span class="input-unit">萬</span></div>
+            </div>
+            <div class="field-row">
+              <div class="field" style="flex:1;"><label class="label" for="life-kid-year">第幾年生小孩</label>
+                <div class="input-unit-wrap"><input type="number" id="life-kid-year" class="input-control" min="0" max="30" step="1" value="3" oninput="lifeChanged()"><span class="input-unit">年後</span></div></div>
+              <div class="field" style="flex:1;"><label class="label" for="life-kid-cost">每月養育費</label>
+                <div class="input-unit-wrap"><input type="number" id="life-kid-cost" class="input-control" min="0" max="30" step="0.5" value="1.5" oninput="lifeChanged()"><span class="input-unit">萬</span></div></div>
+            </div>
+            <span class="inline-msg">小孩出生年填 0 代表不考慮。養育費從出生年起算 22 年。</span>
+
+            <hr class="divider-hairline">
+
+            <div class="field-row">
+              <div class="field" style="flex:1;"><label class="label" for="life-once-year">一次性大筆支出（如裝潢）發生在第幾年</label>
+                <div class="input-unit-wrap"><input type="number" id="life-once-year" class="input-control" min="0" max="30" step="1" value="0" oninput="lifeChanged()"><span class="input-unit">年後</span></div></div>
+              <div class="field" style="flex:1;"><label class="label" for="life-once-cost">金額</label>
+                <div class="input-unit-wrap"><input type="number" id="life-once-cost" class="input-control" min="0" max="2000" step="10" value="0" oninput="lifeChanged()"><span class="input-unit">萬</span></div></div>
+            </div>
+            <div class="field">
+              <label class="label" for="life-cash">頭期款之外，手上可動用的備用金</label>
+              <div class="input-unit-wrap"><input type="number" id="life-cash" class="input-control" min="0" max="5000" step="10" value="100" oninput="lifeChanged()"><span class="input-unit">萬</span></div>
+            </div>
+
+            <hr class="divider-hairline">
+
+            <div class="field-row">
+              <div class="field" style="flex:1;"><label class="label" for="life-shock-year">收入驟降發生在第幾年</label>
+                <div class="input-unit-wrap"><input type="number" id="life-shock-year" class="input-control" min="0" max="30" step="1" value="0" oninput="lifeChanged()"><span class="input-unit">年後</span></div></div>
+              <div class="field" style="flex:1;"><label class="label" for="life-shock-pct">降幅（A、B 都適用）</label>
+                <div class="input-unit-wrap"><input type="number" id="life-shock-pct" class="input-control" min="0" max="100" step="5" value="40" oninput="lifeChanged()"><span class="input-unit">%</span></div></div>
+            </div>
+            <span class="inline-msg">換工作、減班、停薪留職都可以用這個來模擬。填 0 年代表不考慮。</span>
+          </div>
+        </div>
+
+        <div class="outputs-stack">
+          <div class="kpi-grid">
+            <div class="panel-compact">
+              <span class="label">最高壓力年度</span>
+              <div class="kpi-value" id="life-kpi-peak">—</div>
+              <div id="life-kpi-peak-sub" class="kpi-sub"></div>
+            </div>
+            <div class="panel-compact">
+              <span class="label">第一次變紅燈</span>
+              <div class="kpi-value" id="life-kpi-red">—</div>
+              <div id="life-kpi-red-sub" class="kpi-sub"></div>
+            </div>
+            <div class="panel-compact">
+              <span class="label">備用金最低點</span>
+              <div class="kpi-value" id="life-kpi-cash">—</div>
+              <div id="life-kpi-cash-sub" class="kpi-sub"></div>
+            </div>
+            <div class="panel-compact">
+              <span class="label">貸款期間每月平均結餘</span>
+              <div class="kpi-value" id="life-kpi-surplus">—</div>
+              <div id="life-kpi-surplus-sub" class="kpi-sub"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 class="headline">這一年的收支缺口</h3>
+            <span class="label">選一個階段，看當年的收入怎麼分配。紅色是缺口，代表入不敷出</span>
+            <div id="life-stage-bar" class="room-chip-bar" style="margin-top:var(--space-sm);"></div>
+            <div class="field" style="margin-top:var(--space-xs);">
+              <label class="label" for="life-year-slider">或自己拉到第幾年：<strong id="life-year-label">第 1 年</strong></label>
+              <input type="range" id="life-year-slider" class="range-slider" min="1" max="30" step="1" value="1" oninput="lifeSetYear(this.value)">
+            </div>
+            <div class="chart-wrap-compact" style="min-height:260px; margin-top:var(--space-sm);"><canvas id="lifeDonut" aria-label="單一年度收支分配甜甜圈圖"></canvas></div>
+            <div id="life-donut-summary" class="kpi-sub" style="text-align:center; font-size:0.95rem;"></div>
+          </div>
+
+          <div class="panel">
+            <h3 class="headline">備用金累計走勢</h3>
+            <span class="label">每年年底剩多少錢。低於 0 代表備用金用完，要另外籌錢（單位：萬元）</span>
+            <div class="chart-wrap" style="margin-top:var(--space-sm);"><canvas id="lifeCashChart" aria-label="備用金累計走勢圖"></canvas></div>
+          </div>
+
+          <div class="panel">
+            <h3 class="headline">逐年房貸壓力比</h3>
+            <span class="label">柱狀為房貸月付占家庭月收入的比例，33% 以下綠燈，45% 以上紅燈</span>
+            <div class="chart-wrap" style="margin-top:var(--space-sm);"><canvas id="lifeChart" aria-label="逐年房貸壓力比圖"></canvas></div>
+          </div>
+
+          <div class="panel-compact">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-md);">
+              <div><h3 class="headline">逐年收支明細</h3><span class="label">看每年收入、支出與結餘</span></div>
+              <button type="button" class="btn btn-sm no-print" id="btn-life-table" onclick="toggleLifeTable()">展開明細</button>
+            </div>
+            <div id="life-table-wrap" class="table-scroll hidden" style="margin-top:var(--space-md); max-height:320px; overflow-y:auto;">
+              <table class="haven-table">
+                <thead><tr><th>年度</th><th>A 年齡</th><th class="num-col">月收入（萬）</th><th class="num-col">房貸月付（萬）</th><th class="num-col">其他支出（萬）</th><th class="num-col">月結餘（萬）</th><th class="num-col">壓力比</th><th class="num-col">年底備用金（萬）</th></tr></thead>
+                <tbody id="life-tbody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -3431,9 +3595,11 @@
       btn.classList.remove('btn-danger-armed');
       btn.textContent = `重設預設值`;
 
+      try { localStorage.removeItem('homeCalcLife'); } catch (e) {}
       appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
       applyStateToDom();
       scheduleSaveState();
+      location.reload();
       showToast(`所有試算參數與模型視角已重設為預設值。`);
     }
 
@@ -3488,6 +3654,272 @@
     });
     const box = document.getElementById('three-container');
     if (box && window.ResizeObserver) new ResizeObserver(() => resizeThreeRenderer()).observe(box);
+  })();
+</script>
+
+<script>
+  // ===== 人生階段時間軸 =====
+  let lifeChartInstance = null;
+  let lifeDonutInstance = null;
+  let lifeCashInstance = null;
+  let lifeRows = [];
+  let lifeYear = 1;
+  let lifeStages = [];
+  const LIFE_IDS = ['life-a-age','life-a-income','life-a-retire','life-a-pension','life-b-age','life-b-income','life-b-retire','life-b-pension','life-raise','life-living','life-kid-year','life-kid-cost','life-shock-year','life-shock-pct','life-b-join','life-once-year','life-once-cost','life-cash'];
+  const LIFE_KEY = 'homeCalcLife';
+
+  function lifeNum(id) { const el = document.getElementById(id); return el ? (Number(el.value) || 0) : 0; }
+
+  function lifeChanged() {
+    const bOn = document.getElementById('life-b-on').checked;
+    document.getElementById('life-b-box').classList.toggle('hidden', !bOn);
+    try {
+      const o = { bOn: bOn };
+      LIFE_IDS.forEach(id => o[id] = document.getElementById(id).value);
+      localStorage.setItem(LIFE_KEY, JSON.stringify(o));
+    } catch (e) {}
+    calculateLife();
+  }
+
+  function toggleLifeTable() {
+    const w = document.getElementById('life-table-wrap');
+    const open = w.classList.toggle('hidden');
+    document.getElementById('btn-life-table').textContent = open ? '展開明細' : '收合明細';
+  }
+
+  function calculateLife() {
+    if (typeof appState === 'undefined' || !lastLoanCalc) return;
+    const L = appState.loan;
+    const years = Math.max(1, L.years);
+    const graceYears = L.graceYears;
+    const bOn = document.getElementById('life-b-on').checked;
+    const raise = lifeNum('life-raise') / 100;
+    const living = lifeNum('life-living');
+    const kidYear = Math.round(lifeNum('life-kid-year'));
+    const kidCost = lifeNum('life-kid-cost');
+    const shockYear = Math.round(lifeNum('life-shock-year'));
+    const shockPct = lifeNum('life-shock-pct') / 100;
+
+    const members = [{ join: 0, age: lifeNum('life-a-age'), inc: lifeNum('life-a-income'), ret: lifeNum('life-a-retire'), pen: lifeNum('life-a-pension') }];
+    if (bOn) members.push({ join: Math.round(lifeNum('life-b-join')), age: lifeNum('life-b-age'), inc: lifeNum('life-b-income'), ret: lifeNum('life-b-retire'), pen: lifeNum('life-b-pension') });
+
+    // 每年房貸月付（萬）：寬限期內只繳息，之後依還款方式
+    const principalNtd = lastLoanCalc.principalWan * 10000;
+    const monthlyRate = (L.rate / 100) / 12;
+    const amortMonths = Math.max(1, years * 12 - Math.min(graceYears * 12, years * 12 - 12));
+    const fixedPrin = principalNtd / amortMonths;
+
+    const rows = [];
+    let cash = lifeNum('life-cash');
+    for (let y = 1; y <= years; y++) {
+      let income = 0;
+      members.forEach(m => {
+        if (y <= m.join) return;
+        const age = m.age + (y - 1);
+        if (age >= m.ret) income += m.pen;
+        else income += m.inc * Math.pow(1 + raise, y - 1);
+      });
+      if (shockYear > 0 && y >= shockYear) {
+        // 驟降只影響仍在工作的收入
+        let working = 0;
+        members.forEach(m => { if (y > m.join && m.age + (y - 1) < m.ret) working += m.inc * Math.pow(1 + raise, y - 1); });
+        income -= working * shockPct;
+      }
+
+      let mortgage;
+      if (principalNtd <= 0) mortgage = 0;
+      else if (y <= graceYears) mortgage = lastLoanCalc.monthlyGrace / 10000;
+      else if (L.method === 'equal_p') {
+        const monthsPaid = (y - 1 - graceYears) * 12;
+        mortgage = (fixedPrin + (principalNtd - fixedPrin * monthsPaid) * monthlyRate) / 10000;
+      } else mortgage = lastLoanCalc.monthlyAfterFirst / 10000;
+
+      let other = living;
+      if (kidYear > 0 && y >= kidYear && y < kidYear + 22) other += kidCost;
+
+      const ratio = income > 0 ? (mortgage / income) * 100 : 999;
+      const onceYear = Math.round(lifeNum('life-once-year'));
+      const once = (onceYear > 0 && y === onceYear) ? lifeNum('life-once-cost') : 0;
+      const yearNet = (income - mortgage - other) * 12 - once;
+      cash += yearNet;
+      rows.push({ y: y, age: members[0].age + (y - 1), income: income, mortgage: mortgage, other: other, surplus: income - mortgage - other, ratio: ratio, once: once, cash: cash });
+    }
+
+    lifeRows = rows;
+    lifeStages = [{ name: '現在（第 1 年）', y: 1 }];
+    if (kidYear > 0 && kidYear <= years) lifeStages.push({ name: '小孩出生那年', y: kidYear });
+    if (shockYear > 0 && shockYear <= years) lifeStages.push({ name: '收入驟降那年', y: shockYear });
+    const gy = Math.min(years, Math.max(1, graceYears + 1));
+    if (graceYears > 0 && gy <= years) lifeStages.push({ name: '寬限期結束', y: gy });
+    if (bOn && members[1].join > 0 && members[1].join + 1 <= years) lifeStages.push({ name: 'B 加入那年', y: members[1].join + 1 });
+    const onceY = Math.round(lifeNum('life-once-year'));
+    if (onceY > 0 && onceY <= years && lifeNum('life-once-cost') > 0) lifeStages.push({ name: '大筆支出那年', y: onceY });
+    members.forEach((m, i) => {
+      const ry = Math.round(m.ret - m.age) + 1;
+      if (ry >= 1 && ry <= years) lifeStages.push({ name: (i === 0 ? 'A' : 'B') + ' 退休那年', y: ry });
+    });
+    const sl = document.getElementById('life-year-slider');
+    if (sl) sl.max = years;
+    if (lifeYear > years) lifeYear = years;
+    renderLifeDonut();
+
+    const colorOf = r => r <= 33 ? '#2d6a4f' : (r <= 45 ? '#c58a1f' : '#a63d32');
+
+    // KPI
+    let peak = rows[0];
+    rows.forEach(r => { if (r.ratio > peak.ratio) peak = r; });
+    const red = rows.find(r => r.ratio > 45);
+    const avgSurplus = rows.reduce((a, r) => a + r.surplus, 0) / rows.length;
+    const setT = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+    const fmtRatio = r => r >= 999 ? '無收入' : r.toFixed(1) + '%';
+    setT('life-kpi-peak', fmtRatio(peak.ratio));
+    setT('life-kpi-peak-sub', '第 ' + peak.y + ' 年（A 約 ' + peak.age + ' 歲）');
+    setT('life-kpi-red', red ? '第 ' + red.y + ' 年' : '沒有');
+    setT('life-kpi-red-sub', red ? 'A 約 ' + red.age + ' 歲，壓力比 ' + fmtRatio(red.ratio) : '整段貸款期間都在 45% 以下');
+    setT('life-kpi-surplus', (avgSurplus >= 0 ? '+' : '') + avgSurplus.toFixed(1) + ' 萬');
+    let low = rows[0];
+    rows.forEach(r => { if (r.cash < low.cash) low = r; });
+    setT('life-kpi-cash', (low.cash >= 0 ? '' : '-') + Math.abs(low.cash).toFixed(0) + ' 萬');
+    setT('life-kpi-cash-sub', low.cash >= 0 ? '最低出現在第 ' + low.y + ' 年，備用金撐得住' : '第 ' + low.y + ' 年備用金見底，還缺 ' + Math.abs(low.cash).toFixed(0) + ' 萬');
+    const negEl = document.getElementById('life-kpi-cash'); if (negEl) negEl.style.color = low.cash < 0 ? '#a63d32' : '';
+    const neg = rows.filter(r => r.surplus < 0).length;
+    setT('life-kpi-surplus-sub', neg > 0 ? '有 ' + neg + ' 年入不敷出' : '每年都有結餘');
+
+    // 表格
+    const tb = document.getElementById('life-tbody');
+    if (tb) tb.innerHTML = rows.map(r => '<tr><td>第 ' + r.y + ' 年</td><td>' + r.age + ' 歲</td><td class="num-col">' + r.income.toFixed(1) + '</td><td class="num-col">' + r.mortgage.toFixed(1) + '</td><td class="num-col">' + r.other.toFixed(1) + '</td><td class="num-col" style="color:' + (r.surplus < 0 ? '#a63d32' : 'inherit') + '">' + r.surplus.toFixed(1) + '</td><td class="num-col" style="color:' + colorOf(r.ratio) + '">' + fmtRatio(r.ratio) + '</td><td class="num-col" style="color:' + (r.cash < 0 ? '#a63d32' : 'inherit') + '">' + r.cash.toFixed(0) + (r.once > 0 ? '（含支出 ' + r.once + '）' : '') + '</td></tr>').join('');
+
+    // 備用金累計圖
+    const cc = document.getElementById('lifeCashChart');
+    if (cc && typeof Chart !== 'undefined') {
+      const cl = rows.map(r => '第' + r.y + '年');
+      const cd = rows.map(r => Number(r.cash.toFixed(0)));
+      const cb = rows.map(r => r.cash < 0 ? '#a63d32' : '#5f7c63');
+      if (lifeCashInstance) {
+        lifeCashInstance.data.labels = cl; lifeCashInstance.data.datasets[0].data = cd; lifeCashInstance.data.datasets[0].backgroundColor = cb; lifeCashInstance.update();
+      } else {
+        lifeCashInstance = new Chart(cc, { type: 'bar', data: { labels: cl, datasets: [{ label: '年底備用金（萬）', data: cd, backgroundColor: cb }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+            scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 10, font: { size: 11 } } }, y: { title: { display: true, text: '萬元', font: { size: 11 } } } } } });
+      }
+    }
+
+    // 圖表
+    const canvas = document.getElementById('lifeChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+    const labels = rows.map(r => '第' + r.y + '年');
+    const data = rows.map(r => Math.min(100, Number(r.ratio.toFixed(1))));
+    const cols = rows.map(r => colorOf(r.ratio));
+    if (lifeChartInstance) {
+      lifeChartInstance.data.labels = labels;
+      lifeChartInstance.data.datasets[0].data = data;
+      lifeChartInstance.data.datasets[0].backgroundColor = cols;
+      lifeChartInstance.update();
+      return;
+    }
+    lifeChartInstance = new Chart(canvas, {
+      type: 'bar',
+      data: { labels: labels, datasets: [{ label: '房貸壓力比（%）', data: data, backgroundColor: cols }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { maxTicksLimit: 10, font: { size: 11 } } },
+          y: { beginAtZero: true, title: { display: true, text: '壓力比（%）', font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  function lifeSetYear(v) {
+    lifeYear = Math.max(1, Math.round(Number(v) || 1));
+    renderLifeDonut();
+  }
+
+  function renderLifeDonut() {
+    const r = lifeRows[lifeYear - 1];
+    if (!r) return;
+    const bar = document.getElementById('life-stage-bar');
+    if (bar) {
+      bar.innerHTML = lifeStages.map(st => '<button type="button" class="room-chip' + (st.y === lifeYear ? ' is-active' : '') + '" onclick="lifeSetYear(' + st.y + ')">' + st.name + '</button>').join('');
+    }
+    const sl = document.getElementById('life-year-slider');
+    if (sl) sl.value = lifeYear;
+    const lb = document.getElementById('life-year-label');
+    if (lb) lb.textContent = '第 ' + lifeYear + ' 年（A 約 ' + r.age + ' 歲）';
+
+    const kidCostNow = r.other - lifeNum('life-living');
+    const living = r.other - kidCostNow;
+    const gap = Math.max(0, r.mortgage + r.other - r.income);
+    // 圓餅整體 = 當年總支出。入不敷出時，收入付得起的部分照項目分色，
+    // 付不起的部分合成一塊紅色「缺口」，這樣不會重複計算。
+    const totalSpend = r.mortgage + living + kidCostNow;
+    let parts;
+    if (gap > 0) {
+      let covered = Math.max(0, r.income);
+      parts = [];
+      [{ n: '房貸月付', v: r.mortgage, c: '#3c5a6e' }, { n: '生活支出', v: living, c: '#8a7a68' }, { n: '養育費', v: kidCostNow, c: '#a8694a' }].forEach(x => {
+        const paid = Math.min(x.v, covered);
+        covered -= paid;
+        if (paid > 0.005) parts.push({ n: x.n, v: paid, c: x.c });
+      });
+      parts.push({ n: '缺口（付不起的部分）', v: gap, c: '#a63d32' });
+    } else {
+      parts = [
+        { n: '房貸月付', v: r.mortgage, c: '#3c5a6e' },
+        { n: '生活支出', v: living, c: '#8a7a68' },
+        { n: '養育費', v: kidCostNow, c: '#a8694a' },
+        { n: '結餘', v: r.surplus, c: '#5f7c63' }
+      ];
+    }
+    const shown = parts.filter(x => x.v > 0.005);
+    const total = shown.reduce((a, x) => a + x.v, 0);
+
+    const sm = document.getElementById('life-donut-summary');
+    const onceNote = r.once > 0 ? '　另外這一年有一次性支出 ' + r.once + ' 萬。' : '';
+    if (sm) {
+      sm.style.color = gap > 0 ? '#a63d32' : '#2d6a4f';
+      sm.textContent = gap > 0
+        ? '這一年每月收入 ' + r.income.toFixed(1) + ' 萬，支出 ' + (r.mortgage + r.other).toFixed(1) + ' 萬，缺口 ' + gap.toFixed(1) + ' 萬（一年約 ' + (gap * 12).toFixed(0) + ' 萬）' + onceNote
+        : '這一年每月收入 ' + r.income.toFixed(1) + ' 萬，扣掉支出後結餘 ' + r.surplus.toFixed(1) + ' 萬' + onceNote;
+    }
+
+    const canvas = document.getElementById('lifeDonut');
+    if (!canvas || typeof Chart === 'undefined') return;
+    const labels = shown.map(x => x.n + ' ' + x.v.toFixed(1) + ' 萬（' + (x.v / total * 100).toFixed(0) + '%）');
+    const data = shown.map(x => Number(x.v.toFixed(2)));
+    const cols = shown.map(x => x.c);
+    if (lifeDonutInstance) {
+      lifeDonutInstance.data.labels = labels;
+      lifeDonutInstance.data.datasets[0].data = data;
+      lifeDonutInstance.data.datasets[0].backgroundColor = cols;
+      lifeDonutInstance.update();
+      return;
+    }
+    lifeDonutInstance = new Chart(canvas, {
+      type: 'doughnut',
+      data: { labels: labels, datasets: [{ data: data, backgroundColor: cols, borderWidth: 2, borderColor: '#ffffff' }] },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '58%',
+        plugins: { legend: { position: window.innerWidth < 640 ? 'bottom' : 'right', labels: { boxWidth: 12, font: { size: 12 } } } }
+      }
+    });
+  }
+
+  // 還原儲存值，並在原本的貸款試算每次更新後跟著重算
+  (function () {
+    try {
+      const o = JSON.parse(localStorage.getItem(LIFE_KEY));
+      if (o) {
+        LIFE_IDS.forEach(id => { if (o[id] !== undefined) document.getElementById(id).value = o[id]; });
+        document.getElementById('life-b-on').checked = !!o.bOn;
+      }
+    } catch (e) {}
+    document.getElementById('life-b-box').classList.toggle('hidden', !document.getElementById('life-b-on').checked);
+
+    const origCalc = window.calculateLoan;
+    window.calculateLoan = function () { origCalc.apply(this, arguments); calculateLife(); };
+    calculateLife();
   })();
 </script>
 </body>
