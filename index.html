@@ -876,7 +876,7 @@
         </div>
         <div class="privacy-pill" aria-label="隱私聲明">
           <i data-lucide="shield-check" style="width:16px;height:16px;" aria-hidden="true"></i>
-          <span>純本機運算・免登入・不留存任何個人資料</span>
+          <span>純本機運算・免登入・資料只存在你的瀏覽器</span>
         </div>
       </div>
 
@@ -1365,13 +1365,19 @@
         <p style="margin:0; max-width:75ch;">
           <strong>資料與計算基準說明：</strong>本試算台彙整台灣住宅房貸常見攤還公式、雙北住宅裝潢施工市場參考單價及社區老屋風管實務檢核（參考《2027 跨界資產整合策略》居家財務與不動產風管架構）。所有金額與平面尺寸均為自我評估模擬參考，實際核貸條件與施工報價以金融機構鑑價及現場丈量合約為準。
         </p>
-        <p style="margin:0;">純前端運算・無後端資料庫留存</p>
+        <p style="margin:0;">純前端運算・輸入內容僅存於本機瀏覽器，按「重設預設值」可還原</p>
       </div>
     </footer>
 
   </div>
 
-  <api-shim></api-shim>
+  <script>
+    // 把輸入內容存在使用者自己的瀏覽器，重新整理後還原
+    window.notebookAppApi = {
+      setAppState: async v => localStorage.setItem('homeCalcState', JSON.stringify(v)),
+      getAppState: async () => JSON.parse(localStorage.getItem('homeCalcState'))
+    };
+  </script>
 
   <script>
     // =========================================================================
