@@ -1,0 +1,3488 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="haven">
+  <title>住宅空間與資產財務整合試算台｜貸款試算・裝潢參考費用・平面與 3D 透視圖</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+TC:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Haven Palette */
+      --background: #f5f6f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #e3ebe2;
+      --surface-container-high: #dbe2dd;
+
+      /* Ink */
+      --on-surface: #23272a;
+      --on-surface-variant: #5c6468;
+
+      /* Rules */
+      --outline: #c9d0cc;
+      --outline-variant: #dde2df;
+
+      /* Accents */
+      --primary: #3c5a6e;
+      --on-primary: #ffffff;
+      --primary-container: #e2e9ee;
+      --on-primary-container: #2a4152;
+      --secondary: #4f6b53;
+      --tertiary: #5f7c63;
+      --error: #a63d32;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #3c5a6e;
+      --data-2: #5f7c63;
+      --data-3: #a8694a;
+      --data-4: #8a7a68;
+      --data-context: #c3cac6;
+
+      /* Semantic */
+      --positive: #2d6a4f;
+      --positive-bg: #e3ebe2;
+      --warning: #8f5b14;
+      --warning-bg: #f6efe2;
+      --error-bg: #f8e9e7;
+
+      /* Architectural 2D / 3D Surface Tokens */
+      --arch-wall: #2f3538;
+      --arch-wall-cut: #3c5a6e;
+      --arch-floor: #fafaf8;
+      --arch-floor-wet: #eef3f5;
+      --arch-floor-balcony: #eff2ee;
+      --arch-floor-active: #e2e9ee;
+      --arch-furniture: #d8deda;
+      --arch-furniture-stroke: #8c969a;
+      --arch-glass: #9db8cc;
+      --arch-plumbing: #3c5a6e;
+      --arch-electric: #a8694a;
+      --arch-scene-bg: #f0f2f0;
+      --arch-grid: #d4dad6;
+
+      /* Fonts */
+      --font-headline: 'Noto Sans TC', 'Outfit', sans-serif;
+      --font-body: 'Noto Sans TC', 'Hanken Grotesk', sans-serif;
+      --font-label: 'Noto Sans TC', 'Outfit', sans-serif;
+      --font-num: 'Outfit', 'Noto Sans TC', sans-serif;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: none;
+      --focus: #3c5a6e;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.1vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-xl) var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Haven Typography */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      letter-spacing: 0;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+
+    h1.headline { font-size: var(--display-size); }
+    h2.headline { font-size: var(--headline-size); }
+    h3.headline {
+      font-size: var(--subhead-size);
+      font-weight: 500;
+    }
+
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .caption-sage {
+      font-family: var(--font-body);
+      font-weight: 500;
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 65ch;
+    }
+
+    .prose-muted {
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    /* Haven Hairline Panels */
+    .panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--elevation);
+      padding: var(--space-lg);
+    }
+
+    .panel-compact {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--elevation);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .sage-callout {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .section + .section {
+      border-top: var(--hairline);
+      padding-top: var(--space-2xl);
+      margin-top: var(--space-lg);
+    }
+
+    /* Header & Toolbar */
+    .hero-header {
+      display: grid;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--hairline);
+    }
+
+    .header-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      color: var(--secondary);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+      border: 0;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-top: var(--space-xs);
+    }
+
+    .nav-anchor-group,
+    .preset-group,
+    .utility-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: var(--hairline-control);
+      background: transparent;
+      color: var(--on-surface);
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+
+    .btn-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    .btn-danger-armed {
+      background: var(--error-bg);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .anchor-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9375rem;
+      border-bottom: 2px solid transparent;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .anchor-link:hover, .anchor-link.is-active {
+      border-bottom-color: var(--primary);
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-row {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+
+    .input-control,
+    .select-control {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .select-control {
+      padding-right: var(--space-xl);
+    }
+
+    .input-control:focus,
+    .select-control:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
+    .input-unit-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+
+    .input-unit-wrap .input-control {
+      padding-right: 3.25rem;
+    }
+
+    .input-unit {
+      position: absolute;
+      right: var(--space-md);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    .range-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 28px;
+      margin: 0;
+    }
+
+    .inline-msg {
+      font-size: 0.8125rem;
+      color: var(--secondary);
+      min-height: 1.25em;
+    }
+    .inline-msg.is-error {
+      color: var(--error);
+    }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    /* Key Figures Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-value {
+      font-family: var(--font-num);
+      font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.2;
+      margin-top: var(--space-xs);
+    }
+
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--secondary);
+      font-weight: 500;
+      margin-top: var(--space-xs);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.15rem 0.65rem;
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+      margin-top: var(--space-xs);
+    }
+    .status-green { background: var(--positive-bg); color: var(--positive); }
+    .status-amber { background: var(--warning-bg); color: var(--warning); }
+    .status-red { background: var(--error-bg); color: var(--error); }
+
+    /* Loan Layout */
+    .loan-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .inputs-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .divider-hairline {
+      border: 0;
+      border-top: var(--hairline);
+      margin: var(--space-sm) 0;
+    }
+
+    .outputs-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .chart-wrap {
+      position: relative;
+      min-height: 300px;
+      width: 100%;
+    }
+
+    .chart-wrap-compact {
+      position: relative;
+      min-height: 220px;
+      width: 100%;
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--background);
+      padding: var(--space-xs);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+
+    .seg-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      border: 0;
+      border-radius: calc(var(--rounded) - 2px);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+
+    .seg-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    table.haven-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .haven-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-control);
+      white-space: nowrap;
+    }
+
+    .haven-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: middle;
+    }
+
+    .haven-table tbody tr:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .num-col {
+      text-align: right !important;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Renovation Section */
+    .reno-top-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      margin-bottom: var(--space-lg);
+    }
+
+    .reno-table-input {
+      width: 100px;
+      min-height: 36px;
+      padding: 0.25rem 0.5rem;
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.875rem;
+    }
+
+    .reno-qty-input {
+      width: 72px;
+      min-height: 36px;
+      padding: 0.25rem 0.5rem;
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.875rem;
+    }
+
+    .reno-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .item-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    .item-tag {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 0.1rem 0.45rem;
+      border-radius: var(--rounded-full);
+      margin-left: var(--space-xs);
+    }
+
+    /* Floor Plan & 3D Section */
+    .plan-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .plan-stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .plan-stage-grid.mode-2d {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .plan-stage-grid.mode-2d .stage-3d { display: none; }
+
+    .plan-stage-grid.mode-3d {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .plan-stage-grid.mode-3d .stage-2d { display: none; }
+
+    .stage-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .svg-canvas-wrap {
+      background: var(--arch-floor);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .svg-canvas-wrap svg {
+      width: 100%;
+      height: auto;
+      max-height: 460px;
+      display: block;
+    }
+
+    .three-canvas-wrap {
+      background: var(--arch-scene-bg);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 400px;
+      height: 420px;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .three-canvas-wrap:active { cursor: grabbing; }
+
+    .three-overlay-hint {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    .three-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .room-inspector {
+      margin-top: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .room-chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .room-chip {
+      min-height: 36px;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--rounded-full);
+      border: var(--hairline-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .room-chip:hover { background: var(--surface-container-high); }
+    .room-chip.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .checklist-ul {
+      margin: var(--space-sm) 0 0 0;
+      padding-left: 1.2rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      cursor: pointer;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      min-height: 36px;
+    }
+
+    .swap-panel-box {
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Container queries for component adaptation */
+    .card-container { container-type: inline-size; }
+    @container (max-width: 480px) {
+      .field-row { flex-direction: column; align-items: stretch; }
+    }
+
+    /* Page Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .loan-grid,
+      .reno-top-grid,
+      .plan-stage-grid,
+      .room-inspector {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm);
+        gap: var(--space-md);
+      }
+      .panel, .panel-compact {
+        padding: var(--space-md);
+      }
+      .svg-canvas-wrap,
+      .three-canvas-wrap {
+        min-height: 320px;
+        height: 340px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Print Stylesheet */
+    @media print {
+      body { background: var(--surface-container-low); }
+      .no-print { display: none !important; }
+      .page-grid { max-width: 100%; padding: 0; }
+      .panel, .panel-compact { border: 1px solid var(--outline); break-inside: avoid; }
+      .section { page-break-inside: avoid; }
+    }
+
+    /* ===== 手機／平板適配 ===== */
+    img, svg, canvas { max-width: 100%; }
+    .three-canvas-wrap canvas { width: 100% !important; height: 100% !important; display: block; }
+    @media screen and (max-width: 960px) {
+      .btn, .anchor-link, .seg-btn { white-space: normal; min-height: 44px; }
+      .kpi-value { overflow-wrap: anywhere; }
+    }
+    @media screen and (max-width: 640px) {
+      .nav-anchor-group, .preset-group, .utility-group, .segmented { width: 100%; }
+      .preset-group > .label { width: 100%; }
+      .preset-group .btn, .utility-group .btn, .seg-btn { flex: 1 1 130px; }
+      .input-control, .select-control, .reno-table-input, .reno-qty-input { font-size: 16px; }
+      .svg-canvas-wrap { height: auto; min-height: 0; }
+      .three-overlay-hint { left: 8px; right: 8px; text-align: center; }
+      /* 表格改為卡片式，不必左右滑動 */
+      table.haven-table, .haven-table tbody, .haven-table tfoot, .haven-table tr, .haven-table td { display: block; width: 100% !important; }
+      .haven-table thead { display: none; }
+      .haven-table tr { padding: var(--space-sm) 0; border-bottom: var(--hairline-control); }
+      .haven-table td { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); padding: 4px 0; border: 0; text-align: right !important; white-space: normal !important; }
+      .haven-table td[data-label]::before { content: attr(data-label); color: var(--on-surface-variant); font-size: var(--label-size); text-align: left; }
+      .haven-table td > div { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- Header -->
+    <header class="hero-header">
+      <div class="header-top-row">
+        <div>
+          <span class="label">跨界資產與住宅空間自我評估平台</span>
+          <h1 class="headline" style="margin-top: var(--space-xs);">住宅空間與<strong>資產財務</strong>整合試算台</h1>
+          <p class="caption-sage">結合房貸現金流試算、裝潢各項工程行情與房屋平面・3D 透視模型——先自己算懂每一筆帳，再安心規劃下一步。</p>
+        </div>
+        <div class="privacy-pill" aria-label="隱私聲明">
+          <i data-lucide="shield-check" style="width:16px;height:16px;" aria-hidden="true"></i>
+          <span>純本機運算・免登入・不留存任何個人資料</span>
+        </div>
+      </div>
+
+      <div class="toolbar-row no-print">
+        <nav class="nav-anchor-group" aria-label="功能區塊跳轉">
+          <a href="#sec-loan" class="anchor-link is-active">1. 貸款與現金流試算</a>
+          <a href="#sec-reno" class="anchor-link">2. 裝潢工程參考費用</a>
+          <a href="#sec-plan" class="anchor-link">3. 房屋平面與 3D 透視圖</a>
+        </nav>
+
+        <div class="preset-group" aria-label="台灣常見家庭情境預設">
+          <span class="label" style="margin-right: var(--space-xs);">情境快載：</span>
+          <button type="button" class="btn btn-sm" onclick="applyPreset('oldApt')">台北 35 年老公寓翻新</button>
+          <button type="button" class="btn btn-sm" onclick="applyPreset('swapRetire')">熟齡大屋換小屋退休</button>
+          <button type="button" class="btn btn-sm" onclick="applyPreset('firstBuy')">首購新青安成家</button>
+        </div>
+
+        <div class="utility-group">
+          <button type="button" class="btn btn-sm" onclick="exportSummaryCsv()">
+            <i data-lucide="download" style="width:15px;height:15px;" aria-hidden="true"></i>
+            匯出 CSV 明細
+          </button>
+          <button type="button" class="btn btn-sm" onclick="window.print()">
+            <i data-lucide="printer" style="width:15px;height:15px;" aria-hidden="true"></i>
+            列印 / 存成 PDF
+          </button>
+          <button type="button" class="btn btn-sm" id="btn-reset-all" onclick="handleResetAll(this)">重設預設值</button>
+        </div>
+      </div>
+      <div id="global-toast" class="inline-msg" role="status" aria-live="polite"></div>
+    </header>
+
+    <!-- SECTION 1: 貸款財務計算器 -->
+    <section id="sec-loan" class="section">
+      <div class="section-head">
+        <div>
+          <span class="label">Section 01｜Financial & Mortgage Stress Test</span>
+          <h2 class="headline">貸款財務與<strong>家庭現金流</strong>壓力測試</h2>
+          <p class="caption-sage">同步納入「購屋自備款＋預估裝潢工程款」，檢視寬限期前後月付金與換屋退休餘額效益。</p>
+        </div>
+        <div class="segmented no-print" role="group" aria-label="還款方式">
+          <button type="button" class="seg-btn is-active" id="btn-method-equal-pi" onclick="setRepaymentMethod('equal_pi')">本息平均攤還</button>
+          <button type="button" class="seg-btn" id="btn-method-equal-p" onclick="setRepaymentMethod('equal_p')">本金平均攤還</button>
+        </div>
+      </div>
+
+      <div class="loan-grid">
+        <!-- Loan Inputs -->
+        <div class="panel card-container">
+          <h3 class="headline" style="margin-bottom: var(--space-md);">貸款與家庭收支參數</h3>
+          <div class="inputs-stack">
+
+            <div class="field">
+              <label class="label" for="num-total-price">房屋總價 / 參考市值</label>
+              <div class="field-row">
+                <div class="input-unit-wrap">
+                  <input type="number" id="num-total-price" class="input-control" min="300" max="15000" step="50" value="1800" oninput="syncPriceFromNumber(this.value)">
+                  <span class="input-unit">萬元</span>
+                </div>
+              </div>
+              <input type="range" id="slider-total-price" class="range-slider" min="500" max="6000" step="50" value="1800" aria-label="房屋總價滑桿" oninput="syncPriceFromSlider(this.value)">
+            </div>
+
+            <div class="field">
+              <label class="label" for="num-ltv">貸款成數（自動計算自備款）</label>
+              <div class="field-row">
+                <div class="input-unit-wrap">
+                  <input type="number" id="num-ltv" class="input-control" min="0" max="85" step="5" value="75" oninput="syncLtvFromNumber(this.value)">
+                  <span class="input-unit">%</span>
+                </div>
+              </div>
+              <input type="range" id="slider-ltv" class="range-slider" min="0" max="85" step="5" value="75" aria-label="貸款成數滑桿" oninput="syncLtvFromSlider(this.value)">
+              <span class="inline-msg" id="loan-principal-hint">貸款本金：1,350 萬元｜頭期自備款：450 萬元</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field" style="flex:1;">
+                <label class="label" for="select-loan-years">貸款年期</label>
+                <select id="select-loan-years" class="select-control" onchange="onLoanInputChange()">
+                  <option value="20">20 年（240 期）</option>
+                  <option value="30" selected>30 年（360 期）</option>
+                  <option value="40">40 年（480 期）</option>
+                </select>
+              </div>
+              <div class="field" style="flex:1;">
+                <label class="label" for="select-grace-years">寬限期（只繳息）</label>
+                <select id="select-grace-years" class="select-control" onchange="onLoanInputChange()">
+                  <option value="0">無寬限期</option>
+                  <option value="2">2 年</option>
+                  <option value="3" selected>3 年</option>
+                  <option value="5">5 年</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="num-rate">貸款年利率（台灣市場常見基準）</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="num-rate" class="input-control" min="0.5" max="8" step="0.05" value="2.25" oninput="syncRateFromNumber(this.value)">
+                <span class="input-unit">%</span>
+              </div>
+              <input type="range" id="slider-rate" class="range-slider" min="1.5" max="4.5" step="0.05" value="2.25" aria-label="貸款年利率滑桿" oninput="syncRateFromSlider(this.value)">
+              <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-top:var(--space-xs);" class="no-print">
+                <button type="button" class="btn btn-sm" onclick="setQuickRate(1.775)">新青安 1.775%</button>
+                <button type="button" class="btn btn-sm" onclick="setQuickRate(2.25)">首購約 2.25%</button>
+                <button type="button" class="btn btn-sm" onclick="setQuickRate(2.65)">二房約 2.65%</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="num-family-income">家庭月總收入（用於壓力測試）</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="num-family-income" class="input-control" min="3" max="100" step="1" value="13" oninput="onLoanInputChange()">
+                <span class="input-unit">萬元/月</span>
+              </div>
+            </div>
+
+            <hr class="divider-hairline">
+
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-sync-reno" class="reno-checkbox" checked onchange="onLoanInputChange()">
+              <span>自動計入下方「預估裝潢總額」計算開辦現金門檻</span>
+            </label>
+
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-swap-mode" class="reno-checkbox" onchange="toggleSwapMode()">
+              <span>開啟「大屋換小屋」舊屋變現退休現金流試算</span>
+            </label>
+
+            <div id="swap-inputs-box" class="swap-panel-box hidden">
+              <div class="field">
+                <label class="label" for="num-old-sale">舊屋出售實拿淨額（扣房仲費與相關稅費）</label>
+                <div class="input-unit-wrap">
+                  <input type="number" id="num-old-sale" class="input-control" min="300" max="15000" step="50" value="2600" oninput="onLoanInputChange()">
+                  <span class="input-unit">萬元</span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="num-annuity-yield">餘額轉入穩健配息 / 年金參考年化率</label>
+                <div class="input-unit-wrap">
+                  <input type="number" id="num-annuity-yield" class="input-control" min="1" max="8" step="0.25" value="4.5" oninput="onLoanInputChange()">
+                  <span class="input-unit">%</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Loan Outputs -->
+        <div class="outputs-stack">
+          <!-- Headline KPI Row -->
+          <div class="kpi-grid">
+            <div class="panel-compact">
+              <span class="label" id="kpi-monthly-label">寬限期後每月本息</span>
+              <div class="kpi-value" id="kpi-monthly-after">NT$ 51,603</div>
+              <div class="kpi-sub" id="kpi-monthly-grace">寬限期前 3 年只繳息：NT$ 25,313 / 月</div>
+            </div>
+
+            <div class="panel-compact">
+              <span class="label">房貸月收支壓力比</span>
+              <div class="kpi-value" id="kpi-dti-pct">39.7%</div>
+              <div id="kpi-dti-badge" class="status-badge status-amber">黃燈｜留意利率波動與預備金</div>
+            </div>
+
+            <div class="panel-compact">
+              <span class="label">貸款期間總利息支出</span>
+              <div class="kpi-value" id="kpi-total-interest">596.3 萬</div>
+              <div class="kpi-sub" id="kpi-total-repay">本利合計：1,946.3 萬元</div>
+            </div>
+
+            <div class="panel-compact">
+              <span class="label">購屋＋裝修總現金門檻</span>
+              <div class="kpi-value" id="kpi-cash-needed">696 萬</div>
+              <div class="kpi-sub" id="kpi-cash-detail">含頭期 450 萬＋裝潢＋約 2% 雜支</div>
+            </div>
+          </div>
+
+          <!-- Swap Mode Output Strip (only visible when swap mode is checked) -->
+          <div id="swap-output-panel" class="panel-compact hidden">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md);">
+              <div>
+                <span class="label">熟齡「大屋換小屋」資產活化效益摘要</span>
+                <div class="kpi-value" id="swap-surplus-val">淨餘活化資金：+564 萬元</div>
+                <p class="kpi-sub" id="swap-cashflow-desc">扣除新屋自備款、預估裝潢與規費後，若將餘額配置於 4.5% 穩健現金流工具，每月約可增加 NT$ 21,150 退休生活費。</p>
+              </div>
+              <div id="swap-status-tag" class="status-badge status-green">現金流正向補強</div>
+            </div>
+          </div>
+
+          <!-- Amortization Chart -->
+          <div class="panel">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:var(--space-sm); margin-bottom:var(--space-md);">
+              <div>
+                <h3 class="headline">各年度還款結構與剩餘本金走勢</h3>
+                <span class="label">深藍為年度償還本金、鼠尾草綠為年度利息支出、折線為期末剩餘本金（萬元）</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="loanChart" aria-label="房貸年度本金與利息攤還趨勢圖"></canvas>
+            </div>
+          </div>
+
+          <!-- Amortization Schedule Table (Collapsible) -->
+          <div class="panel-compact">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-md);">
+              <div>
+                <h3 class="headline">年度還款明細試算表</h3>
+                <span class="label">檢視第 1 年至期滿每年本金、利息與剩餘貸款餘額</span>
+              </div>
+              <button type="button" class="btn btn-sm no-print" id="btn-toggle-schedule" onclick="toggleScheduleTable()">展開完整年度表</button>
+            </div>
+            <div id="schedule-table-wrap" class="table-scroll hidden" style="margin-top:var(--space-md); max-height: 320px; overflow-y: auto;">
+              <table class="haven-table">
+                <thead>
+                  <tr>
+                    <th>年度</th>
+                    <th class="num-col">年繳本金（萬元）</th>
+                    <th class="num-col">年繳利息（萬元）</th>
+                    <th class="num-col">年繳總額（萬元）</th>
+                    <th class="num-col">期末剩餘本金（萬元）</th>
+                  </tr>
+                </thead>
+                <tbody id="schedule-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 裝潢施工各項參考費用 -->
+    <section id="sec-reno" class="section">
+      <div class="section-head">
+        <div>
+          <span class="label">Section 02｜Renovation Cost Reference & Risk Advisory</span>
+          <h2 class="headline">裝潢施工<strong>各項參考費用</strong>估算表</h2>
+          <p class="caption-sage">依據雙北與台灣住宅市場行情，拆解「基礎水電泥作、表面裝飾與系統廚衛」預算，並可微調單價與坪數。</p>
+        </div>
+      </div>
+
+      <div class="reno-top-grid">
+        <!-- Renovation Controls -->
+        <div class="panel">
+          <h3 class="headline" style="margin-bottom: var(--space-md);">屋況等級與室內坪數設定</h3>
+          <div class="inputs-stack">
+            <div class="field">
+              <label class="label" for="num-reno-ping">室內實坪（不含公設與車位）</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="num-reno-ping" class="input-control" min="8" max="80" step="1" value="25" oninput="syncRenoPingFromNumber(this.value)">
+                <span class="input-unit">坪</span>
+              </div>
+              <input type="range" id="slider-reno-ping" class="range-slider" min="8" max="60" step="1" value="25" aria-label="室內實坪滑桿" oninput="syncRenoPingFromSlider(this.value)">
+            </div>
+
+            <div class="field">
+              <span class="label">屋況與施工深淺等級（一鍵載入參考單價）</span>
+              <div class="segmented" style="width:100%; display:grid; grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <button type="button" class="seg-btn" id="btn-cond-new" onclick="setRenoCondition('new')">新成屋微調</button>
+                <button type="button" class="seg-btn" id="btn-cond-mid" onclick="setRenoCondition('mid')">中古屋翻新</button>
+                <button type="button" class="seg-btn is-active" id="btn-cond-old" onclick="setRenoCondition('old')">老屋全室重整</button>
+              </div>
+              <span class="inline-msg" id="reno-cond-desc">含全室拆除清運、水電重拉、全室防水、氣密窗及雙衛廚更新。</span>
+            </div>
+
+            <div class="field">
+              <label class="label" for="num-contingency-pct">設計監工與老屋不可預見預備金比例</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="num-contingency-pct" class="input-control" min="0" max="25" step="1" value="10" oninput="calculateReno()">
+                <span class="input-unit">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Renovation KPI + Chart -->
+        <div class="outputs-stack">
+          <div class="kpi-grid">
+            <div class="panel-compact">
+              <span class="label">預估裝潢工程總預算</span>
+              <div class="kpi-value" id="kpi-reno-total">NT$ 210.5 萬</div>
+              <div class="kpi-sub" id="kpi-reno-range">市場常見區間：185 萬 – 242 萬（含預備金）</div>
+            </div>
+            <div class="panel-compact">
+              <span class="label">平均每坪參考造價</span>
+              <div class="kpi-value" id="kpi-reno-per-ping">8.4 萬 / 坪</div>
+              <div class="kpi-sub" id="kpi-reno-base-share">基礎工程（拆/水電/泥作/窗）佔比：54%</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 class="headline" style="margin-bottom: var(--space-sm);">四大工程構面預算佔比</h3>
+            <div class="chart-wrap-compact">
+              <canvas id="renoChart" aria-label="裝潢四大工程預算佔比圖"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Itemized Construction Table -->
+      <div class="panel" style="margin-bottom: var(--space-lg);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
+          <div>
+            <h3 class="headline">各項裝潢施工參考單價明細（可勾選項目並自訂數量與單價）</h3>
+            <span class="label">單價依台灣（雙北都會區）2026–2027 實務行情編列，實際報價仍依現場樑柱結構與選材品牌為準</span>
+          </div>
+          <button type="button" class="btn btn-sm no-print" onclick="restoreConditionDefaults()">恢復目前屋況參考單價</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="haven-table">
+            <thead>
+              <tr>
+                <th style="width:44px;">納入</th>
+                <th>工程項目與施工重點說明</th>
+                <th>計價單位</th>
+                <th class="num-col">數量</th>
+                <th class="num-col">參考單價（元）</th>
+                <th class="num-col">小計（萬元）</th>
+              </tr>
+            </thead>
+            <tbody id="reno-tbody"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="5" class="num-col" style="font-weight:500; color:var(--on-surface-variant); padding-top:var(--space-md);">直接工程小計</td>
+                <td class="num-col" id="reno-subtotal-cell" style="font-weight:500; padding-top:var(--space-md);">191.4 萬</td>
+              </tr>
+              <tr>
+                <td colspan="5" class="num-col" style="font-weight:500; color:var(--on-surface-variant);">設計監工與老屋風險預備金（<span id="reno-cont-label">10</span>%）</td>
+                <td class="num-col" id="reno-cont-cell" style="font-weight:500;">19.1 萬</td>
+              </tr>
+              <tr>
+                <td colspan="5" class="num-col" style="font-weight:600; color:var(--primary); border-bottom:0;">裝潢預估總預算（含稅前參考）</td>
+                <td class="num-col" id="reno-grand-cell" style="font-weight:600; color:var(--primary); font-size:1.05rem; border-bottom:0;">210.5 萬</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Advisory Risk Callout (Haven allows 1 sage-mist tinted panel per view) -->
+      <div class="sage-callout">
+        <div style="display:flex; align-items:flex-start; gap:var(--space-md);">
+          <i data-lucide="alert-triangle" style="width:20px;height:20px;color:var(--secondary);flex-shrink:0;margin-top:3px;" aria-hidden="true"></i>
+          <div>
+            <h3 class="headline" style="color:var(--on-surface); font-size:1.05rem;">老屋施工前的「主委避坑與風管 3 件必做」</h3>
+            <ul class="checklist-ul" style="font-size:0.9rem; color:var(--on-surface);">
+              <li><strong>鄰損訴訟自保：</strong>進場拆除前，務必委請第三方或會同左右鄰居、樓下住戶完成「施工前鄰房現況鑑定（拍照錄影簽認）」，避免完工後遭求償既有龜裂或滲水。</li>
+              <li><strong>社區規範與保險防護：</strong>向管委會報備裝潢申請、確認電梯保護與保證金退還條件；要求工班投保「營造綜合險」並加保自有住宅「第三人責任險」。</li>
+              <li><strong>結構與法規紅線：</strong>35 年以上老屋切勿任意敲除承重牆或外推陽台（影響都更容積與轉手鑑價），泥作貼磚前必做 48 小時衛浴蓄水試水驗收。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 房屋平面與 3D 透視圖 -->
+    <section id="sec-plan" class="section">
+      <div class="section-head">
+        <div>
+          <span class="label">Section 03｜2D Floor Plan & 3D Isometric Perspective</span>
+          <h2 class="headline">房屋<strong>平面配置圖與 3D 透視圖</strong>互動檢視</h2>
+          <p class="caption-sage">點擊平面圖或 3D 立體模型中的任一空間，即時查看尺寸坪數、裝潢重點與水電防水防漏檢查事項。</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm no-print" onclick="syncPlanAreaToReno()">
+          <i data-lucide="refresh-cw" style="width:14px;height:14px;" aria-hidden="true"></i>
+          同步此戶型實坪至裝潢試算
+        </button>
+      </div>
+
+      <!-- Floor Plan Toolbar -->
+      <div class="panel-compact plan-toolbar no-print">
+        <div class="preset-group" role="group" aria-label="選擇住宅戶型">
+          <button type="button" class="btn btn-sm btn-active" id="btn-layout-22" onclick="selectFloorLayout('apt22')">22 坪｜無障礙電梯兩房（換屋推薦）</button>
+          <button type="button" class="btn btn-sm" id="btn-layout-30" onclick="selectFloorLayout('apt30')">30 坪｜經典三房兩衛（老屋翻新）</button>
+          <button type="button" class="btn btn-sm" id="btn-layout-40" onclick="selectFloorLayout('apt40')">40 坪｜三代雙主臥四房（傳承宅）</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-md);">
+          <div class="segmented" role="group" aria-label="顯示模式">
+            <button type="button" class="seg-btn is-active" id="btn-view-both" onclick="setPlanViewMode('both')">雙圖並排</button>
+            <button type="button" class="seg-btn" id="btn-view-2d" onclick="setPlanViewMode('2d')">2D 平面圖</button>
+            <button type="button" class="seg-btn" id="btn-view-3d" onclick="setPlanViewMode('3d')">3D 透視圖</button>
+          </div>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="chk-layer-dim" class="reno-checkbox" checked onchange="renderPlan2D()">
+            <span>尺寸與坪數</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chk-layer-mep" class="reno-checkbox" checked onchange="toggleMepLayer()">
+            <span>水電與防水熱區</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Dual Stage: 2D SVG + 3D Three.js -->
+      <div class="panel">
+        <div id="plan-stage-grid" class="plan-stage-grid">
+          <!-- 2D Floor Plan -->
+          <div class="stage-box stage-2d">
+            <div class="stage-head">
+              <div>
+                <h3 class="headline">2D 建築平面配置與動線圖</h3>
+                <span class="label" id="plan-2d-subtitle">比例尺參考｜總面寬 10.0m × 縱深 7.6m（室內約 22.0 坪）</span>
+              </div>
+              <span class="label">點擊空間可檢視細節</span>
+            </div>
+            <div class="svg-canvas-wrap" id="svg-plan-container">
+              <svg id="floorplan-svg" viewBox="0 0 640 480" role="img" aria-label="互動式 2D 房屋平面配置圖"></svg>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-md); font-size:0.78rem; color:var(--on-surface-variant);">
+              <span>■ 深線：主要結構／隔間牆</span>
+              <span>◔ 弧線：門片開啟方向</span>
+              <span style="color:var(--arch-plumbing);">● 水路與濕區防水重點</span>
+              <span style="color:var(--arch-electric);">▲ 弱電／專用配電箱</span>
+            </div>
+          </div>
+
+          <!-- 3D Perspective View -->
+          <div class="stage-box stage-3d">
+            <div class="stage-head">
+              <div>
+                <h3 class="headline">3D 立體空間透視模型</h3>
+                <span class="label">支援滑鼠 / 觸控拖曳 360° 旋轉與點擊房間</span>
+              </div>
+              <div style="display:flex; gap:var(--space-xs);" class="no-print">
+                <button type="button" class="btn btn-sm" onclick="setCameraPreset('iso')">45° 鳥瞰</button>
+                <button type="button" class="btn btn-sm" onclick="setCameraPreset('low')">室內透視</button>
+                <button type="button" class="btn btn-sm" onclick="setCameraPreset('top')">正上俯視</button>
+              </div>
+            </div>
+
+            <div class="three-canvas-wrap" id="three-container">
+              <svg id="iso-fallback-svg" class="hidden" viewBox="0 0 640 420" style="width:100%;height:100%;display:block;" aria-label="等角透視示意圖"></svg>
+              <div class="three-overlay-hint" id="three-hint">拖曳畫面旋轉視角・滾輪縮放・點擊空間選取</div>
+            </div>
+
+            <div class="three-controls-bar no-print">
+              <div style="display:flex; align-items:center; gap:var(--space-sm); flex:1; min-width:200px;">
+                <label class="label" for="slider-orbit-yaw" style="white-space:nowrap;">水平旋轉角</label>
+                <input type="range" id="slider-orbit-yaw" class="range-slider" min="0" max="360" step="5" value="42" oninput="syncOrbitYaw(this.value)">
+              </div>
+              <div style="display:flex; align-items:center; gap:var(--space-sm);">
+                <button type="button" class="btn btn-sm" id="btn-wall-cutaway" onclick="toggleWallCutaway()">牆體半高剖切：開</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Room Selector Chips & Detail Inspector -->
+        <div style="border-top: var(--hairline); margin-top: var(--space-lg); padding-top: var(--space-lg);">
+          <span class="label" style="margin-bottom: var(--space-xs);">快速切換檢視各空間細節：</span>
+          <div class="room-chip-bar" id="room-chip-bar"></div>
+
+          <div class="room-inspector">
+            <div>
+              <span class="label" id="insp-room-kicker">選中空間｜空間尺寸與機能</span>
+              <h3 class="headline" id="insp-room-title" style="margin-top:var(--space-xs);">客廳與餐廳開放動線</h3>
+              <p class="prose-muted" id="insp-room-desc" style="margin-top:var(--space-xs);"></p>
+              <div style="display:flex; flex-wrap:wrap; gap:var(--space-lg); margin-top:var(--space-md);">
+                <div>
+                  <span class="label">空間長寬 / 參考坪數</span>
+                  <div id="insp-room-size" style="font-weight:500; font-variant-numeric:tabular-nums;">5.2m × 3.8m（約 6.0 坪）</div>
+                </div>
+                <div>
+                  <span class="label">建議佔總裝潢預算比</span>
+                  <div id="insp-room-budget" style="font-weight:500; color:var(--primary); font-variant-numeric:tabular-nums;">約 28%（約 58.9 萬元）</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="border-left: var(--hairline); padding-left: var(--space-lg);">
+              <span class="label">施工與老屋風險檢查重點</span>
+              <ul class="checklist-ul" id="insp-room-tips" style="font-size:0.9rem;"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="section" style="padding-top: var(--space-lg); margin-top: var(--space-md);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-md); font-size:0.8125rem; color:var(--on-surface-variant);">
+        <p style="margin:0; max-width:75ch;">
+          <strong>資料與計算基準說明：</strong>本試算台彙整台灣住宅房貸常見攤還公式、雙北住宅裝潢施工市場參考單價及社區老屋風管實務檢核（參考《2027 跨界資產整合策略》居家財務與不動產風管架構）。所有金額與平面尺寸均為自我評估模擬參考，實際核貸條件與施工報價以金融機構鑑價及現場丈量合約為準。
+        </p>
+        <p style="margin:0;">純前端運算・無後端資料庫留存</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // 1. Token Reader & Safe State Globals
+    // =========================================================================
+    function getToken(name, fallback) {
+      try {
+        var val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return val || fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    const COLOR = {
+      primary: getToken('--primary', '#3c5a6e'),
+      secondary: getToken('--secondary', '#4f6b53'),
+      data1: getToken('--data-1', '#3c5a6e'),
+      data2: getToken('--data-2', '#5f7c63'),
+      data3: getToken('--data-3', '#a8694a'),
+      data4: getToken('--data-4', '#8a7a68'),
+      dataCtx: getToken('--data-context', '#c3cac6'),
+      surfaceLow: getToken('--surface-container-low', '#ffffff'),
+      onSurface: getToken('--on-surface', '#23272a'),
+      onSurfaceVar: getToken('--on-surface-variant', '#5c6468'),
+      outlineVar: getToken('--outline-variant', '#dde2df'),
+      archWall: getToken('--arch-wall', '#2f3538'),
+      archWallCut: getToken('--arch-wall-cut', '#3c5a6e'),
+      archFloor: getToken('--arch-floor', '#fafaf8'),
+      archFloorWet: getToken('--arch-floor-wet', '#eef3f5'),
+      archFloorBalcony: getToken('--arch-floor-balcony', '#eff2ee'),
+      archFloorActive: getToken('--arch-floor-active', '#e2e9ee'),
+      archFurn: getToken('--arch-furniture', '#d8deda'),
+      archFurnStroke: getToken('--arch-furniture-stroke', '#8c969a'),
+      archGlass: getToken('--arch-glass', '#9db8cc'),
+      archPlumb: getToken('--arch-plumbing', '#3c5a6e'),
+      archElec: getToken('--arch-electric', '#a8694a'),
+      archSceneBg: getToken('--arch-scene-bg', '#f0f2f0')
+    };
+
+    // =========================================================================
+    // 2. Domain Data: Renovation Benchmarks & Floor Plan Models
+    // =========================================================================
+    const CONDITION_PROFILES = {
+      new: {
+        label: `新成屋微調`,
+        desc: `含保護、木作天花板、超耐磨地板、全室粉刷及系統櫃；免大規模拆除與水電重拉。`,
+        prices: { demo: 1500, mep: 2200, masonry: 1500, window: 0, ceiling: 4800, floor: 4200, paint: 2000, cabinet: 240000, risk: 25000 },
+        enabled: { demo: true, mep: true, masonry: false, window: false, ceiling: true, floor: true, paint: true, cabinet: true, risk: true },
+        counts: { window: 0 }
+      },
+      mid: {
+        label: `中古屋翻新`,
+        desc: `15–30 年中古屋：含局部拆除、關鍵迴路水電更新、單間衛浴廚房翻修及地板油漆。`,
+        prices: { demo: 4200, mep: 5800, masonry: 6500, window: 24000, ceiling: 5200, floor: 4800, paint: 2400, cabinet: 340000, risk: 38000 },
+        enabled: { demo: true, mep: true, masonry: true, window: true, ceiling: true, floor: true, paint: true, cabinet: true, risk: true },
+        counts: { window: 4 }
+      },
+      old: {
+        label: `老屋全室重整`,
+        desc: `30 年以上老屋：含全室拆除見底、全室水電重拉、雙衛浴全室防水、氣密窗及廚衛更新。`,
+        prices: { demo: 6800, mep: 10500, masonry: 11500, window: 28000, ceiling: 5800, floor: 5500, paint: 2800, cabinet: 450000, risk: 48000 },
+        enabled: { demo: true, mep: true, masonry: true, window: true, ceiling: true, floor: true, paint: true, cabinet: true, risk: true },
+        counts: { window: 6 }
+      }
+    };
+
+    const RENO_CATALOG = [
+      {
+        id: `demo`,
+        name: `保護與拆除清運工程`,
+        group: `base`,
+        tag: `基礎工程`,
+        unitType: `ping`,
+        unitLabel: `坪`,
+        rangeText: `市場參考：1,500–8,000 元/坪`,
+        desc: `電梯梯廳保護、舊裝潢與隔間打除見底、建築廢棄物清運。`
+      },
+      {
+        id: `mep`,
+        name: `水電管線與弱電更新`,
+        group: `base`,
+        tag: `基礎工程`,
+        unitType: `ping`,
+        unitLabel: `坪`,
+        rangeText: `市場參考：5,000–12,000 元/坪（老屋必做）`,
+        desc: `無熔絲總開關箱更新、全室電線抽換、冷熱給排水管與網路弱電重配。`
+      },
+      {
+        id: `masonry`,
+        name: `泥作打底與全室防水`,
+        group: `base`,
+        tag: `基礎工程`,
+        unitType: `ping`,
+        unitLabel: `坪`,
+        rangeText: `市場參考：6,000–14,000 元/坪`,
+        desc: `衛浴廚區砌牆抹平、三道彈性水泥防水層、48 小時試水及壁地磚鋪貼。`
+      },
+      {
+        id: `window`,
+        name: `鋁門窗與隔音氣密窗`,
+        group: `base`,
+        tag: `基礎工程`,
+        unitType: `count`,
+        unitLabel: `樘`,
+        rangeText: `市場參考：18,000–35,000 元/樘`,
+        desc: `強化膠合玻璃氣密窗乾式或濕式換新，強化防風水密與臨路隔音。`
+      },
+      {
+        id: `ceiling`,
+        name: `木作天花板與冷氣包管`,
+        group: `finish`,
+        tag: `裝修面材`,
+        unitType: `ping`,
+        unitLabel: `坪`,
+        rangeText: `市場參考：4,500–7,500 元/坪`,
+        desc: `矽酸鈣板平釘天花板、冷媒包管、窗簾盒及間接照明造型收邊。`
+      },
+      {
+        id: `floor`,
+        name: `地坪木地板 / SPC 鋪設`,
+        group: `finish`,
+        tag: `裝修面材`,
+        unitType: `ping`,
+        unitLabel: `坪`,
+        rangeText: `市場參考：3,800–7,500 元/坪`,
+        desc: `高防潮超耐磨木地板或石塑地板鋪設，含防潮墊、隔音墊與門檻收邊。`
+      },
+      {
+        id: `paint`,
+        name: `全室批土打磨與乳膠漆`,
+        group: `finish`,
+        tag: `裝修面材`,
+        unitType: `ping`,
+        unitLabel: `坪`,
+        rangeText: `市場參考：1,800–3,200 元/坪`,
+        desc: `牆面除舊、局部防裂補土與低甲醛抗菌乳膠漆一底兩面粉刷。`
+      },
+      {
+        id: `cabinet`,
+        name: `系統收納櫃與廚衛設備`,
+        group: `equip`,
+        tag: `設備櫃體`,
+        unitType: `fixed`,
+        unitLabel: `全案式`,
+        rangeText: `市場參考：22–55 萬元/式`,
+        desc: `玄關鞋櫃、主次臥衣櫃、一字/L 型廚具三機及全套衛浴設備安裝。`
+      },
+      {
+        id: `risk`,
+        name: `鄰房現況鑑定與工程保險`,
+        group: `risk`,
+        tag: `風管避坑`,
+        unitType: `fixed`,
+        unitLabel: `全案式`,
+        rangeText: `市場參考：20,000–50,000 元/式`,
+        desc: `施工前鄰房拍照鑑定公證、營造綜合險與第三人責任險，防範鄰損訴訟。`
+      }
+    ];
+
+    // Architectural Layouts in real meters (1m = 56px in SVG base)
+    const FLOOR_LAYOUTS = {
+      apt22: {
+        id: `apt22`,
+        name: `22 坪｜無障礙電梯兩房（大屋換小屋推薦）`,
+        areaPing: 22,
+        widthM: 9.6,
+        depthM: 7.6,
+        subtitle: `面寬 9.6m × 縱深 7.6m（室內約 22.0 坪｜全室無門檻順平動線）`,
+        rooms: [
+          {
+            id: `living`, name: `玄關與客餐廳`, kind: `dry`, budgetShare: 0.28,
+            x: 0, y: 0, w: 5.4, d: 4.8,
+            desc: `採無門檻順平設計與寬敞迴轉動線，玄關預留穿鞋椅與隱藏式電箱收納，採光直通前陽台。`,
+            tips: [
+              `全室地面落差歸零（無障礙順平），預防熟齡長輩絆倒。`,
+              `玄關電箱更換為 100A 以上新式無熔絲開關並標示專屬迴路。`,
+              `客廳主牆預留弱電光纖管路與雙控開關高度（距地 105cm 順手高度）。`
+            ],
+            doors: [{ x: 0.8, y: 0, side: `top`, w: 0.95, dir: 1 }],
+            windows: [{ x: 1.6, y: 4.8, side: `bottom`, w: 2.4 }],
+            furniture: [
+              { type: `sofa`, x: 0.4, y: 1.6, w: 2.4, d: 0.95 },
+              { type: `table`, x: 1.0, y: 3.1, w: 1.3, d: 0.7 },
+              { type: `tv`, x: 4.9, y: 1.3, w: 0.4, d: 2.2 },
+              { type: `dining`, x: 2.8, y: 0.5, w: 1.6, d: 0.9 }
+            ],
+            elec: [{ x: 0.3, y: 0.4, label: `總電箱` }]
+          },
+          {
+            id: `kitchen`, name: `半開放安全廚房`, kind: `wet`, budgetShare: 0.16,
+            x: 5.4, y: 0, w: 4.2, d: 2.5,
+            desc: `配置 L 型人造石檯面與 IH 感應爐（免明火更安全），緊鄰工作陽台排煙散熱佳。`,
+            tips: [
+              `廚房地面施作防水層與止水墩，避免洗碗機或淨水器漏水滲及樓下。`,
+              `IH 爐、烤箱、洗碗機皆須拉設獨立 220V/110V 5.5mm² 專用電線迴路。`
+            ],
+            doors: [{ x: 5.4, y: 1.2, side: `left`, w: 0.9, dir: 1 }],
+            windows: [{ x: 6.6, y: 0, side: `top`, w: 1.5 }],
+            furniture: [
+              { type: `counter`, x: 5.7, y: 0.15, w: 3.6, d: 0.65 },
+              { type: `fridge`, x: 8.6, y: 1.5, w: 0.75, d: 0.75 }
+            ],
+            plumb: [{ x: 7.4, y: 0.45, label: `排水給水` }],
+            elec: [{ x: 8.8, y: 0.45, label: `220V專迴` }]
+          },
+          {
+            id: `bath`, name: `無障礙乾濕分離衛浴`, kind: `wet`, budgetShare: 0.15,
+            x: 5.4, y: 2.5, w: 4.2, d: 2.3,
+            desc: `加寬拉門淨寬 90cm 便於輪椅或助行器進出，淋浴區設止滑磚與牆面安全扶手預埋件。`,
+            tips: [
+              `全室牆面防水塗刷至 180cm 以上（甚至到頂），並做 48 小時蓄水試水。`,
+              `牆內預埋木心板補強，未來加裝 L 型與一字安全扶手免重新鑽破防水層。`
+            ],
+            doors: [{ x: 5.4, y: 3.3, side: `left`, w: 0.9, dir: 1 }],
+            windows: [{ x: 9.6, y: 3.0, side: `right`, w: 0.9 }],
+            furniture: [
+              { type: `toilet`, x: 6.0, y: 4.1, w: 0.55, d: 0.7 },
+              { type: `vanity`, x: 7.0, y: 4.1, w: 0.9, d: 0.55 },
+              { type: `shower`, x: 8.1, y: 2.6, w: 1.35, d: 2.05 }
+            ],
+            plumb: [{ x: 6.2, y: 4.3, label: `糞管/防水` }]
+          },
+          {
+            id: `master`, name: `主臥室`, kind: `dry`, budgetShare: 0.19,
+            x: 0, y: 4.8, w: 4.6, d: 2.8,
+            desc: `雙人床兩側保留 80cm 寬走道，配置頂天立地系統衣櫃與隔音雙層氣密窗。`,
+            tips: [
+              `臨街窗戶建議換裝 5+5mm 膠合隔音氣密窗，提升熟齡睡眠品質。`,
+              `床頭兩側預留緊急呼叫鈴預埋管線與閱讀壁燈開關。`
+            ],
+            doors: [{ x: 3.6, y: 4.8, side: `top`, w: 0.85, dir: -1 }],
+            windows: [{ x: 0.8, y: 7.6, side: `bottom`, w: 2.0 }],
+            furniture: [
+              { type: `bed`, x: 0.3, y: 5.3, w: 1.9, d: 2.0 },
+              { type: `wardrobe`, x: 2.5, y: 7.0, w: 1.9, d: 0.6 }
+            ]
+          },
+          {
+            id: `study`, name: `多功能書房 / 看護彈性房`, kind: `dry`, budgetShare: 0.12,
+            x: 4.6, y: 4.8, w: 3.2, d: 2.8,
+            desc: `平時為閱讀與孫輩來訪客房，未來可視需求直接轉為照護者獨立休息室。`,
+            tips: [
+              `採用活動式系統書桌與臥榻床架，保有高彈性調整空間。`,
+              `預留獨立冷氣排水與迴路，確保門片關閉時空調運作獨立。`
+            ],
+            doors: [{ x: 5.2, y: 4.8, side: `top`, w: 0.85, dir: 1 }],
+            windows: [{ x: 5.3, y: 7.6, side: `bottom`, w: 1.4 }],
+            furniture: [
+              { type: `singlebed`, x: 4.8, y: 5.8, w: 1.1, d: 1.9 },
+              { type: `desk`, x: 6.4, y: 6.8, w: 1.2, d: 0.6 }
+            ]
+          },
+          {
+            id: `balcony`, name: `前工作陽台`, kind: `balcony`, budgetShare: 0.10,
+            x: 7.8, y: 4.8, w: 1.8, d: 2.8,
+            desc: `獨立曬衣與熱水器、洗衣機放置區，保留原有陽台外緣結構絕不外推。`,
+            tips: [
+              `絕對不違建外推，維持法規合規與未來都更價值認定。`,
+              `室外機排水與洗衣機地排加裝防臭存水彎，防止異味與蚊蟲倒灌。`
+            ],
+            doors: [{ x: 7.8, y: 5.6, side: `left`, w: 0.8, dir: 1 }],
+            windows: [{ x: 9.6, y: 5.3, side: `right`, w: 1.8 }],
+            furniture: [
+              { type: `washer`, x: 8.6, y: 5.0, w: 0.75, d: 0.75 }
+            ],
+            plumb: [{ x: 8.8, y: 6.8, label: `陽台排水` }]
+          }
+        ]
+      },
+
+      apt30: {
+        id: `apt30`,
+        name: `30 坪｜台北經典公寓翻新三房兩衛`,
+        areaPing: 30,
+        widthM: 11.2,
+        depthM: 8.8,
+        subtitle: `面寬 11.2m × 縱深 8.8m（室內約 30.0 坪｜標準雙衛浴老屋全室改造）`,
+        rooms: [
+          {
+            id: `living`, name: `客餐廳與大樑玄關`, kind: `dry`, budgetShare: 0.25,
+            x: 0, y: 0, w: 6.2, d: 5.2,
+            desc: `改善台北老式長型公寓暗廳問題，拆除多餘書房隔間改採清玻璃推拉門引光入室。`,
+            tips: [
+              `拆除老舊紅磚隔間時需確認是否為承重結構牆，切勿傷及樑柱鋼筋。`,
+              `全室冷媒管穿樑須評估是否已有預留套管，避免在主要結構樑鑽大孔。`
+            ],
+            doors: [{ x: 0.6, y: 0, side: `top`, w: 1.0, dir: 1 }],
+            windows: [{ x: 1.5, y: 5.2, side: `bottom`, w: 2.8 }],
+            furniture: [
+              { type: `sofa`, x: 0.4, y: 1.8, w: 2.8, d: 0.95 },
+              { type: `table`, x: 1.1, y: 3.3, w: 1.4, d: 0.75 },
+              { type: `tv`, x: 5.7, y: 1.5, w: 0.4, d: 2.4 },
+              { type: `dining`, x: 3.4, y: 0.6, w: 1.8, d: 0.95 }
+            ],
+            elec: [{ x: 0.3, y: 0.4, label: `總電箱` }]
+          },
+          {
+            id: `kitchen`, name: `獨立熱炒廚房`, kind: `wet`, budgetShare: 0.15,
+            x: 6.2, y: 0, w: 5.0, d: 2.6,
+            desc: `保留獨立封閉門片阻隔油煙，更新白鐵/不鏽鋼給水壓接管與全新抽油煙機排風管。`,
+            tips: [
+              `老屋舊鐵管易生鏽水或暗漏，翻新必全數換為不鏽鋼壓接管（大流量）。`,
+              `確認大樓共用排油煙管線是否暢通，加裝逆止閥避免鄰居油煙倒灌。`
+            ],
+            doors: [{ x: 6.2, y: 1.2, side: `left`, w: 0.85, dir: 1 }],
+            windows: [{ x: 7.4, y: 0, side: `top`, w: 1.8 }],
+            furniture: [
+              { type: `counter`, x: 6.5, y: 0.15, w: 4.2, d: 0.68 },
+              { type: `fridge`, x: 10.1, y: 1.6, w: 0.8, d: 0.8 }
+            ],
+            plumb: [{ x: 8.2, y: 0.5, label: `給排水` }],
+            elec: [{ x: 9.8, y: 0.5, label: `專用迴路` }]
+          },
+          {
+            id: `bath_guest`, name: `客用衛浴`, kind: `wet`, budgetShare: 0.11,
+            x: 6.2, y: 2.6, w: 2.5, d: 2.6,
+            desc: `打除見紅磚底並重新吊管／防水，配置淋浴間與換氣暖風機消除潮濕發霉。`,
+            tips: [
+              `老公寓最常發生浴室漏水到樓下引發訴訟，務必「打除至結構層」重做防水與試水。`,
+              `加裝獨立排風機直接排往天井或外牆，避免濕氣積聚牆角產生壁癌。`
+            ],
+            doors: [{ x: 6.2, y: 3.6, side: `left`, w: 0.78, dir: 1 }],
+            windows: [],
+            furniture: [
+              { type: `toilet`, x: 6.5, y: 4.4, w: 0.5, d: 0.7 },
+              { type: `vanity`, x: 7.3, y: 4.4, w: 0.8, d: 0.5 },
+              { type: `shower`, x: 7.5, y: 2.75, w: 1.05, d: 1.3 }
+            ],
+            plumb: [{ x: 6.8, y: 4.5, label: `防水熱區` }]
+          },
+          {
+            id: `bath_master`, name: `主臥衛浴`, kind: `wet`, budgetShare: 0.12,
+            x: 8.7, y: 2.6, w: 2.5, d: 2.6,
+            desc: `乾濕分離四件式衛浴配置，設有對外氣密通風窗與免治馬桶專用防水插座。`,
+            tips: [
+              `免治馬桶及暖風機均需獨立漏電斷路器保護。`,
+              `窗框四周泥作嵌縫須特別加強高分子防水層，防止颱風季窗框滲水。`
+            ],
+            doors: [{ x: 9.5, y: 5.2, side: `bottom`, w: 0.78, dir: -1 }],
+            windows: [{ x: 11.2, y: 3.2, side: `right`, w: 0.9 }],
+            furniture: [
+              { type: `toilet`, x: 9.0, y: 2.75, w: 0.5, d: 0.7 },
+              { type: `vanity`, x: 9.8, y: 2.75, w: 0.85, d: 0.5 },
+              { type: `shower`, x: 9.8, y: 3.8, w: 1.25, d: 1.25 }
+            ],
+            plumb: [{ x: 9.2, y: 3.0, label: `防水熱區` }]
+          },
+          {
+            id: `master`, name: `主臥套房`, kind: `dry`, budgetShare: 0.16,
+            x: 7.2, y: 5.2, w: 4.0, d: 3.6,
+            desc: `連結主衛浴形成完整私領域套房，配置整面 3.2m 大衣櫃與化妝台。`,
+            tips: [
+              `靠近衛浴隔間牆內側可加做防潮底漆，防止日後水氣滲透導致衣櫃背板發霉。`,
+              `老屋地面若不平整，鋪設木地板前需先做「泥作粉光整平」或自平水泥。`
+            ],
+            doors: [{ x: 7.2, y: 5.7, side: `left`, w: 0.85, dir: 1 }],
+            windows: [{ x: 8.2, y: 8.8, side: `bottom`, w: 2.0 }],
+            furniture: [
+              { type: `bed`, x: 8.8, y: 5.6, w: 1.9, d: 2.0 },
+              { type: `wardrobe`, x: 7.35, y: 8.05, w: 2.8, d: 0.6 }
+            ]
+          },
+          {
+            id: `bed2`, name: `次臥室 A`, kind: `dry`, budgetShare: 0.08,
+            x: 3.6, y: 5.2, w: 3.6, d: 3.6,
+            desc: `標準雙人或大單人房配置，兼具書桌與系統衣櫃，採光充足。`,
+            tips: [
+              `鋁窗更換需檢查外牆磁磚是否有空鼓（彭共），趁鷹架/施工期一併補強防掉落砸傷路人。`
+            ],
+            doors: [{ x: 4.2, y: 5.2, side: `top`, w: 0.82, dir: 1 }],
+            windows: [{ x: 4.5, y: 8.8, side: `bottom`, w: 1.6 }],
+            furniture: [
+              { type: `bed`, x: 3.8, y: 5.8, w: 1.5, d: 1.95 },
+              { type: `wardrobe`, x: 6.45, y: 5.8, w: 0.6, d: 1.8 },
+              { type: `desk`, x: 5.4, y: 8.0, w: 1.3, d: 0.6 }
+            ]
+          },
+          {
+            id: `bed3`, name: `次臥室 B / 多功能書房`, kind: `dry`, budgetShare: 0.07,
+            x: 0, y: 5.2, w: 3.6, d: 2.4,
+            desc: `鄰近前陽台的彈性次臥，可作為孩童房或居家遠距辦公書房。`,
+            tips: [
+              `若舊式窗型冷氣孔封閉，需以輕質磚或泥作確實封堵並做外牆防水，不可僅用木板封死。`
+            ],
+            doors: [{ x: 2.7, y: 5.2, side: `top`, w: 0.82, dir: -1 }],
+            windows: [{ x: 0.8, y: 7.6, side: `bottom`, w: 1.4 }],
+            furniture: [
+              { type: `singlebed`, x: 0.25, y: 5.6, w: 1.05, d: 1.85 },
+              { type: `desk`, x: 1.8, y: 6.9, w: 1.3, d: 0.55 }
+            ]
+          },
+          {
+            id: `balcony`, name: `前晾曬陽台`, kind: `balcony`, budgetShare: 0.06,
+            x: 0, y: 7.6, w: 3.6, d: 1.2,
+            desc: `保留完整逃生與採光陽台空間，安排洗衣機與冷氣室外機專用平台。`,
+            tips: [
+              `確認冷氣室外機架設符合公寓大廈規範且鎖固於結構牆，不可掛設於老舊生鏽鐵窗上。`
+            ],
+            doors: [{ x: 1.4, y: 7.6, side: `top`, w: 0.85, dir: 1 }],
+            windows: [{ x: 0.4, y: 8.8, side: `bottom`, w: 2.6 }],
+            furniture: [
+              { type: `washer`, x: 2.7, y: 7.75, w: 0.7, d: 0.7 }
+            ],
+            plumb: [{ x: 2.9, y: 8.4, label: `陽台排水` }]
+          }
+        ]
+      },
+
+      apt40: {
+        id: `apt40`,
+        name: `40 坪｜三代雙主臥四房（傳承宅）`,
+        areaPing: 40,
+        widthM: 12.6,
+        depthM: 10.4,
+        subtitle: `面寬 12.6m × 縱深 10.4m（室內約 40.0 坪｜長輩套房＋年輕世代雙動線）`,
+        rooms: [
+          {
+            id: `living`, name: `中島大客餐廳`, kind: `dry`, budgetShare: 0.24,
+            x: 3.8, y: 0, w: 5.2, d: 5.8,
+            desc: `居中的大型家庭聚會核心，連接兩側長輩房與次臥區，兼顧彼此作息互不干擾。`,
+            tips: [
+              `大跨距客廳若增設中島吧台，需預先在地板墊高或打溝埋設給排水及地面插座管線。`,
+              `全室建議導入全熱交換器或新風系統管路，降低開窗灰塵與噪音。`
+            ],
+            doors: [{ x: 5.4, y: 0, side: `top`, w: 1.1, dir: 1 }],
+            windows: [{ x: 4.5, y: 5.8, side: `bottom`, w: 3.2 }],
+            furniture: [
+              { type: `sofa`, x: 4.2, y: 2.6, w: 3.0, d: 1.0 },
+              { type: `table`, x: 4.9, y: 4.1, w: 1.5, d: 0.8 },
+              { type: `dining`, x: 5.2, y: 0.8, w: 2.2, d: 1.0 },
+              { type: `tv`, x: 8.5, y: 2.2, w: 0.4, d: 2.6 }
+            ],
+            elec: [{ x: 4.1, y: 0.4, label: `總電箱` }]
+          },
+          {
+            id: `elder_suite`, name: `長輩專屬套房`, kind: `dry`, budgetShare: 0.16,
+            x: 0, y: 0, w: 3.8, d: 4.6,
+            desc: `獨立位於屋前安靜側，門寬加寬與衛浴相連，讓長輩在家族同住中保有完整尊嚴與便利。`,
+            tips: [
+              `房內床緣與門框均以無障礙圓角及平順地坪收邊處理。`,
+              `獨立加設夜間低照度感應地腳燈，預防長輩半夜起床上廁所跌倒。`
+            ],
+            doors: [{ x: 3.8, y: 1.4, side: `right`, w: 0.9, dir: -1 }],
+            windows: [{ x: 0, y: 1.4, side: `left`, w: 1.8 }],
+            furniture: [
+              { type: `bed`, x: 0.4, y: 0.8, w: 1.9, d: 2.0 },
+              { type: `wardrobe`, x: 0.3, y: 3.8, w: 2.4, d: 0.6 }
+            ]
+          },
+          {
+            id: `elder_bath`, name: `長輩無障礙衛浴`, kind: `wet`, budgetShare: 0.10,
+            x: 0, y: 4.6, w: 3.8, d: 2.2,
+            desc: `配置緩坡洩水淋浴區、緊急按鈕及抗滑磁磚，與客用廁所分離。`,
+            tips: [
+              `洩水坡度設定 1/50 導向長條型落水頭，同時確保地面無任何門檻突起。`
+            ],
+            doors: [{ x: 2.2, y: 4.6, side: `top`, w: 0.9, dir: 1 }],
+            windows: [{ x: 0, y: 5.2, side: `left`, w: 0.9 }],
+            furniture: [
+              { type: `toilet`, x: 0.5, y: 6.0, w: 0.55, d: 0.7 },
+              { type: `vanity`, x: 1.4, y: 6.0, w: 0.9, d: 0.55 },
+              { type: `shower`, x: 2.5, y: 4.75, w: 1.15, d: 1.85 }
+            ],
+            plumb: [{ x: 0.8, y: 6.1, label: `無障礙排水` }]
+          },
+          {
+            id: `kitchen`, name: `大家庭備餐廚房`, kind: `wet`, budgetShare: 0.13,
+            x: 9.0, y: 0, w: 3.6, d: 3.6,
+            desc: `高承載雙排備餐空間，配置雙門大冰箱與蒸烤爐、洗碗機高櫃。`,
+            tips: [
+              `多台大功率家電同時使用時耗電量高，建議單獨拉設 30A 以上廚房分電盤。`
+            ],
+            doors: [{ x: 9.0, y: 1.4, side: `left`, w: 0.95, dir: 1 }],
+            windows: [{ x: 12.6, y: 1.0, side: `right`, w: 1.4 }],
+            furniture: [
+              { type: `counter`, x: 9.3, y: 0.15, w: 3.1, d: 0.7 },
+              { type: `fridge`, x: 11.5, y: 2.5, w: 0.85, d: 0.85 }
+            ],
+            plumb: [{ x: 10.6, y: 0.5, label: `給排水` }],
+            elec: [{ x: 12.0, y: 0.5, label: `廚房分盤` }]
+          },
+          {
+            id: `master`, name: `主人主臥套房`, kind: `dry`, budgetShare: 0.15,
+            x: 7.4, y: 5.8, w: 5.2, d: 4.6,
+            desc: `獨立更衣室規劃與寬敞雙人睡臥空間，遠離客餐廳喧鬧區。`,
+            tips: [
+              `檢視社區大公管線間位置，主臥床頭避免緊貼鄰戶或公共管道間牆面以減少排水噪音。`
+            ],
+            doors: [{ x: 7.4, y: 6.6, side: `left`, w: 0.88, dir: 1 }],
+            windows: [{ x: 8.8, y: 10.4, side: `bottom`, w: 2.4 }],
+            furniture: [
+              { type: `bed`, x: 9.8, y: 6.4, w: 2.0, d: 2.1 },
+              { type: `wardrobe`, x: 7.6, y: 9.6, w: 3.4, d: 0.6 }
+            ]
+          },
+          {
+            id: `master_bath`, name: `主臥雙面盆衛浴`, kind: `wet`, budgetShare: 0.08,
+            x: 9.0, y: 3.6, w: 3.6, d: 2.2,
+            desc: `配置雙洗臉台與獨立淋浴間，提升早晚尖峰時段使用效率。`,
+            tips: [
+              `雙面盆給水管徑需確保 6 分管入戶分支，避免同時開水壓驟降。`
+            ],
+            doors: [{ x: 10.4, y: 5.8, side: `bottom`, w: 0.8, dir: -1 }],
+            windows: [{ x: 12.6, y: 4.2, side: `right`, w: 0.9 }],
+            furniture: [
+              { type: `toilet`, x: 9.3, y: 3.75, w: 0.55, d: 0.7 },
+              { type: `vanity`, x: 10.2, y: 3.75, w: 1.3, d: 0.55 },
+              { type: `shower`, x: 11.4, y: 4.5, w: 1.05, d: 1.15 }
+            ],
+            plumb: [{ x: 9.6, y: 4.0, label: `防水熱區` }]
+          },
+          {
+            id: `kids`, name: `子女房 / 書房區`, kind: `dry`, budgetShare: 0.09,
+            x: 3.8, y: 5.8, w: 3.6, d: 4.6,
+            desc: `寬敞雙人書桌與收納區，未來亦可視家庭人口變化分拆或改為視聽室。`,
+            tips: [
+              `若採用輕隔間牆體，內部建議填充 60K 高密度隔音岩棉，兼顧讀書與睡眠隔音。`
+            ],
+            doors: [{ x: 4.4, y: 5.8, side: `top`, w: 0.85, dir: 1 }],
+            windows: [{ x: 4.6, y: 10.4, side: `bottom`, w: 1.8 }],
+            furniture: [
+              { type: `bed`, x: 4.0, y: 6.4, w: 1.5, d: 1.95 },
+              { type: `desk`, x: 5.7, y: 9.6, w: 1.4, d: 0.6 }
+            ]
+          },
+          {
+            id: `balcony`, name: `大工作後陽台`, kind: `balcony`, budgetShare: 0.05,
+            x: 0, y: 6.8, w: 3.8, d: 3.6,
+            desc: `充足洗曬、烘衣機與家用備品儲物陽台，不佔用室內坪數。`,
+            tips: [
+              `烘衣機與熱泵熱水器需事先確認 220V 電源與排水坡度，並保持良好通風散熱。`
+            ],
+            doors: [{ x: 3.8, y: 7.4, side: `right`, w: 0.85, dir: 1 }],
+            windows: [{ x: 0.6, y: 10.4, side: `bottom`, w: 2.6 }],
+            furniture: [
+              { type: `washer`, x: 0.4, y: 7.2, w: 0.8, d: 0.8 }
+            ],
+            plumb: [{ x: 0.8, y: 8.6, label: `陽台排水` }]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. Application State
+    // =========================================================================
+    const DEFAULT_STATE = {
+      loan: {
+        totalPrice: 1800,
+        ltv: 75,
+        years: 30,
+        graceYears: 3,
+        rate: 2.25,
+        method: `equal_pi`,
+        familyIncome: 13,
+        syncReno: true,
+        swapMode: false,
+        oldSale: 2600,
+        annuityYield: 4.5,
+        showSchedule: false
+      },
+      reno: {
+        ping: 25,
+        condition: `old`,
+        contingencyPct: 10,
+        items: JSON.parse(JSON.stringify(CONDITION_PROFILES.old.prices)),
+        enabled: JSON.parse(JSON.stringify(CONDITION_PROFILES.old.enabled)),
+        counts: JSON.parse(JSON.stringify(CONDITION_PROFILES.old.counts))
+      },
+      plan: {
+        layoutId: `apt22`,
+        selectedRoomId: `living`,
+        viewMode: `both`,
+        showDim: true,
+        showMep: true,
+        wallCutaway: true,
+        yawDeg: 42
+      }
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let loanChartInstance = null;
+    let renoChartInstance = null;
+    let lastLoanCalc = null;
+    let lastRenoCalc = null;
+
+    // Persist Helper
+    let persistTimer = null;
+    function scheduleSaveState() {
+      if (persistTimer) clearTimeout(persistTimer);
+      persistTimer = setTimeout(async function () {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+            await window.notebookAppApi.setAppState(appState);
+          }
+        } catch (err) {
+          // Silent fallback in preview
+        }
+      }, 250);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('global-toast');
+      if (!el) return;
+      el.textContent = msg;
+      setTimeout(function () {
+        if (el.textContent === msg) el.textContent = '';
+      }, 4000);
+    }
+
+    // =========================================================================
+    // 4. Mortgage & Cash-Flow Calculator
+    // =========================================================================
+    function syncPriceFromSlider(val) {
+      const numEl = document.getElementById('num-total-price');
+      if (numEl) numEl.value = val;
+      onLoanInputChange();
+    }
+    function syncPriceFromNumber(val) {
+      const sliderEl = document.getElementById('slider-total-price');
+      const v = Math.min(6000, Math.max(500, Number(val) || 500));
+      if (sliderEl) sliderEl.value = v;
+      onLoanInputChange();
+    }
+
+    function syncLtvFromSlider(val) {
+      const numEl = document.getElementById('num-ltv');
+      if (numEl) numEl.value = val;
+      onLoanInputChange();
+    }
+    function syncLtvFromNumber(val) {
+      const sliderEl = document.getElementById('slider-ltv');
+      const v = Math.min(85, Math.max(0, Number(val) || 0));
+      if (sliderEl) sliderEl.value = v;
+      onLoanInputChange();
+    }
+
+    function syncRateFromSlider(val) {
+      const numEl = document.getElementById('num-rate');
+      if (numEl) numEl.value = val;
+      onLoanInputChange();
+    }
+    function syncRateFromNumber(val) {
+      const sliderEl = document.getElementById('slider-rate');
+      const v = Math.min(4.5, Math.max(1.5, Number(val) || 1.5));
+      if (sliderEl) sliderEl.value = v;
+      onLoanInputChange();
+    }
+
+    function setQuickRate(r) {
+      const numEl = document.getElementById('num-rate');
+      const sliderEl = document.getElementById('slider-rate');
+      if (numEl) numEl.value = r;
+      if (sliderEl) sliderEl.value = Math.min(4.5, Math.max(1.5, r));
+      onLoanInputChange();
+    }
+
+    function setRepaymentMethod(method) {
+      appState.loan.method = method;
+      const b1 = document.getElementById('btn-method-equal-pi');
+      const b2 = document.getElementById('btn-method-equal-p');
+      if (b1) b1.classList.toggle('is-active', method === 'equal_pi');
+      if (b2) b2.classList.toggle('is-active', method === 'equal_p');
+      calculateLoan();
+      scheduleSaveState();
+    }
+
+    function toggleSwapMode() {
+      const chk = document.getElementById('chk-swap-mode');
+      appState.loan.swapMode = !!(chk && chk.checked);
+      const box = document.getElementById('swap-inputs-box');
+      const out = document.getElementById('swap-output-panel');
+      if (box) box.classList.toggle('hidden', !appState.loan.swapMode);
+      if (out) out.classList.toggle('hidden', !appState.loan.swapMode);
+      calculateLoan();
+      scheduleSaveState();
+    }
+
+    function toggleScheduleTable() {
+      appState.loan.showSchedule = !appState.loan.showSchedule;
+      const wrap = document.getElementById('schedule-table-wrap');
+      const btn = document.getElementById('btn-toggle-schedule');
+      if (wrap) wrap.classList.toggle('hidden', !appState.loan.showSchedule);
+      if (btn) btn.textContent = appState.loan.showSchedule ? `收合年度表` : `展開完整年度表`;
+      scheduleSaveState();
+    }
+
+    function onLoanInputChange() {
+      const getNum = function (id, def) {
+        const el = document.getElementById(id);
+        return el ? (Number(el.value) || 0) : def;
+      };
+      const getChk = function (id) {
+        const el = document.getElementById(id);
+        return !!(el && el.checked);
+      };
+
+      appState.loan.totalPrice = Math.max(0, getNum('num-total-price', 1800));
+      appState.loan.ltv = Math.min(85, Math.max(0, getNum('num-ltv', 75)));
+      appState.loan.years = Math.max(1, getNum('select-loan-years', 30));
+      appState.loan.graceYears = Math.max(0, getNum('select-grace-years', 3));
+      appState.loan.rate = Math.max(0, getNum('num-rate', 2.25));
+      appState.loan.familyIncome = Math.max(1, getNum('num-family-income', 13));
+      appState.loan.syncReno = getChk('chk-sync-reno');
+      appState.loan.swapMode = getChk('chk-swap-mode');
+      appState.loan.oldSale = Math.max(0, getNum('num-old-sale', 2600));
+      appState.loan.annuityYield = Math.max(0, getNum('num-annuity-yield', 4.5));
+
+      calculateLoan();
+      scheduleSaveState();
+    }
+
+    function fmtNtd(num) {
+      return `NT$ ` + Math.round(num).toLocaleString('zh-TW');
+    }
+
+    function calculateLoan() {
+      const L = appState.loan;
+      const principalWan = L.totalPrice * (L.ltv / 100);
+      const downPaymentWan = L.totalPrice - principalWan;
+      const principalNtd = principalWan * 10000;
+
+      const hintEl = document.getElementById('loan-principal-hint');
+      if (hintEl) {
+        hintEl.textContent = `貸款本金：${Math.round(principalWan).toLocaleString('zh-TW')} 萬元｜頭期自備款：${Math.round(downPaymentWan).toLocaleString('zh-TW')} 萬元`;
+      }
+
+      const years = Math.max(1, L.years);
+      const totalMonths = years * 12;
+      const graceMonths = Math.min(L.graceYears * 12, totalMonths - 12);
+      const amortMonths = Math.max(1, totalMonths - graceMonths);
+      const monthlyRate = (L.rate / 100) / 12;
+
+      const monthlyGrace = principalNtd * monthlyRate;
+      let monthlyAfterFirst = 0;
+      let monthlyAfterLast = 0;
+
+      const yearlyRows = [];
+      let remaining = principalNtd;
+      let totalInterest = 0;
+
+      if (principalNtd <= 0) {
+        for (let y = 1; y <= years; y++) {
+          yearlyRows.push({ year: y, principalWan: 0, interestWan: 0, totalWan: 0, remainingWan: 0 });
+        }
+      } else if (L.method === 'equal_pi') {
+        if (monthlyRate === 0) {
+          monthlyAfterFirst = principalNtd / amortMonths;
+        } else {
+          const factor = Math.pow(1 + monthlyRate, amortMonths);
+          monthlyAfterFirst = principalNtd * (monthlyRate * factor) / (factor - 1);
+        }
+        monthlyAfterLast = monthlyAfterFirst;
+
+        for (let y = 1; y <= years; y++) {
+          let yPrin = 0;
+          let yInt = 0;
+          for (let m = 1; m <= 12; m++) {
+            const mIdx = (y - 1) * 12 + m;
+            const interestM = remaining * monthlyRate;
+            let prinM = 0;
+            if (mIdx > graceMonths) {
+              prinM = Math.min(remaining, monthlyAfterFirst - interestM);
+            }
+            remaining = Math.max(0, remaining - prinM);
+            yPrin += prinM;
+            yInt += interestM;
+            totalInterest += interestM;
+          }
+          yearlyRows.push({
+            year: y,
+            principalWan: yPrin / 10000,
+            interestWan: yInt / 10000,
+            totalWan: (yPrin + yInt) / 10000,
+            remainingWan: remaining / 10000
+          });
+        }
+      } else {
+        // equal_p: 本金平均攤還
+        const fixedPrin = principalNtd / amortMonths;
+        monthlyAfterFirst = fixedPrin + principalNtd * monthlyRate;
+        monthlyAfterLast = fixedPrin + fixedPrin * monthlyRate;
+
+        for (let y = 1; y <= years; y++) {
+          let yPrin = 0;
+          let yInt = 0;
+          for (let m = 1; m <= 12; m++) {
+            const mIdx = (y - 1) * 12 + m;
+            const interestM = remaining * monthlyRate;
+            let prinM = 0;
+            if (mIdx > graceMonths) {
+              prinM = Math.min(remaining, fixedPrin);
+            }
+            remaining = Math.max(0, remaining - prinM);
+            yPrin += prinM;
+            yInt += interestM;
+            totalInterest += interestM;
+          }
+          yearlyRows.push({
+            year: y,
+            principalWan: yPrin / 10000,
+            interestWan: yInt / 10000,
+            totalWan: (yPrin + yInt) / 10000,
+            remainingWan: remaining / 10000
+          });
+        }
+      }
+
+      const totalInterestWan = totalInterest / 10000;
+      const totalRepayWan = principalWan + totalInterestWan;
+
+      // Update KPI outputs
+      const labelEl = document.getElementById('kpi-monthly-label');
+      const afterEl = document.getElementById('kpi-monthly-after');
+      const graceEl = document.getElementById('kpi-monthly-grace');
+
+      if (labelEl) {
+        labelEl.textContent = L.method === 'equal_pi'
+          ? (graceMonths > 0 ? `寬限期後每月本息` : `每月平均應繳本息`)
+          : `寬限期後首月本金攤還`;
+      }
+      if (afterEl) afterEl.textContent = fmtNtd(monthlyAfterFirst);
+      if (graceEl) {
+        if (principalNtd <= 0) {
+          graceEl.textContent = `全額現金購屋，無須向銀行借款`;
+        } else if (graceMonths > 0) {
+          graceEl.textContent = `前 ${Math.round(graceMonths / 12)} 年寬限期只繳息：${fmtNtd(monthlyGrace)} / 月`;
+        } else if (L.method === 'equal_p') {
+          graceEl.textContent = `末期月付遞減至：${fmtNtd(monthlyAfterLast)} / 月`;
+        } else {
+          graceEl.textContent = `無寬限期，首期起本息平均攤還`;
+        }
+      }
+
+      // DTI Stress Test
+      const incomeNtd = L.familyIncome * 10000;
+      const dtiPct = incomeNtd > 0 ? (monthlyAfterFirst / incomeNtd) * 100 : 0;
+      const dtiEl = document.getElementById('kpi-dti-pct');
+      const badgeEl = document.getElementById('kpi-dti-badge');
+      if (dtiEl) dtiEl.textContent = `${dtiPct.toFixed(1)}%`;
+      if (badgeEl) {
+        badgeEl.classList.remove('status-green', 'status-amber', 'status-red');
+        if (dtiPct <= 33) {
+          badgeEl.classList.add('status-green');
+          badgeEl.textContent = `綠燈｜生活餘裕充足`;
+        } else if (dtiPct <= 45) {
+          badgeEl.classList.add('status-amber');
+          badgeEl.textContent = `黃燈｜留意升息與預備金`;
+        } else {
+          badgeEl.classList.add('status-red');
+          badgeEl.textContent = `紅燈｜壓力偏高，建議調整預算或年期`;
+        }
+      }
+
+      const intEl = document.getElementById('kpi-total-interest');
+      const repEl = document.getElementById('kpi-total-repay');
+      if (intEl) intEl.textContent = `${totalInterestWan.toFixed(1)} 萬`;
+      if (repEl) repEl.textContent = `本利合計：${totalRepayWan.toFixed(1)} 萬元`;
+
+      // Cash Needed
+      const renoGrandWan = lastRenoCalc ? lastRenoCalc.grandWan : 0;
+      const closingCostWan = L.totalPrice * 0.02; // 約 2% 契稅規費仲介代書雜支
+      const totalCashNeededWan = downPaymentWan + closingCostWan + (L.syncReno ? renoGrandWan : 0);
+
+      const cashEl = document.getElementById('kpi-cash-needed');
+      const cashDetEl = document.getElementById('kpi-cash-detail');
+      if (cashEl) cashEl.textContent = `${Math.round(totalCashNeededWan).toLocaleString('zh-TW')} 萬`;
+      if (cashDetEl) {
+        cashDetEl.textContent = L.syncReno
+          ? `頭期 ${Math.round(downPaymentWan)} 萬＋裝潢 ${Math.round(renoGrandWan)} 萬＋雜支 ${Math.round(closingCostWan)} 萬`
+          : `頭期 ${Math.round(downPaymentWan)} 萬＋約 2% 稅費雜支 ${Math.round(closingCostWan)} 萬（未計裝潢）`;
+      }
+
+      // Swap Mode Output
+      if (L.swapMode) {
+        const surplusWan = L.oldSale - totalCashNeededWan;
+        const monthlyYieldNtd = Math.max(0, surplusWan * 10000) * (L.annuityYield / 100) / 12;
+        const netCashflowNtd = monthlyYieldNtd - monthlyAfterFirst;
+
+        const swValEl = document.getElementById('swap-surplus-val');
+        const swDescEl = document.getElementById('swap-cashflow-desc');
+        const swTagEl = document.getElementById('swap-status-tag');
+
+        if (swValEl) {
+          swValEl.textContent = surplusWan >= 0
+            ? `換屋淨餘活化資金：+${Math.round(surplusWan).toLocaleString('zh-TW')} 萬元`
+            : `尚需補貼現金差額：${Math.round(surplusWan).toLocaleString('zh-TW')} 萬元`;
+        }
+        if (swDescEl) {
+          if (surplusWan >= 0) {
+            swDescEl.textContent = `扣除新屋自備款、裝潢與雜支後，將 ${Math.round(surplusWan)} 萬配置於 ${L.annuityYield}% 穩健配息/年金工具，每月約增 ${fmtNtd(monthlyYieldNtd)} 退休俸；扣除新房貸後淨現金流變化為 ${netCashflowNtd >= 0 ? '+' : ''}${fmtNtd(netCashflowNtd)}/月。`;
+          } else {
+            swDescEl.textContent = `目前舊屋售屋實拿金額不足以完全支應換屋＋裝潢現金門檻，建議提高貸款成數或適度精簡裝潢項目。`;
+          }
+        }
+        if (swTagEl) {
+          swTagEl.classList.remove('status-green', 'status-amber', 'status-red');
+          if (surplusWan >= 0 && netCashflowNtd >= 0) {
+            swTagEl.classList.add('status-green');
+            swTagEl.textContent = `退休現金流淨正向`;
+          } else if (surplusWan >= 0) {
+            swTagEl.classList.add('status-amber');
+            swTagEl.textContent = `有餘額但仍須部分補貼月付`;
+          } else {
+            swTagEl.classList.add('status-red');
+            swTagEl.textContent = `自有資金缺口待補足`;
+          }
+        }
+      }
+
+      // Render Schedule Table
+      const tbody = document.getElementById('schedule-tbody');
+      if (tbody) {
+        tbody.innerHTML = yearlyRows.map(function (r) {
+          return `<tr>
+            <td>第 ${r.year} 年</td>
+            <td class="num-col">${r.principalWan.toFixed(1)}</td>
+            <td class="num-col">${r.interestWan.toFixed(1)}</td>
+            <td class="num-col">${r.totalWan.toFixed(1)}</td>
+            <td class="num-col">${r.remainingWan.toFixed(1)}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      lastLoanCalc = {
+        principalWan: principalWan,
+        downPaymentWan: downPaymentWan,
+        monthlyGrace: monthlyGrace,
+        monthlyAfterFirst: monthlyAfterFirst,
+        dtiPct: dtiPct,
+        totalInterestWan: totalInterestWan,
+        totalCashNeededWan: totalCashNeededWan,
+        yearlyRows: yearlyRows
+      };
+
+      renderLoanChart(yearlyRows);
+    }
+
+    function renderLoanChart(rows) {
+      const canvas = document.getElementById('loanChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const labels = rows.map(function (r) { return `第${r.year}年`; });
+      const prinData = rows.map(function (r) { return Number(r.principalWan.toFixed(1)); });
+      const intData = rows.map(function (r) { return Number(r.interestWan.toFixed(1)); });
+      const remData = rows.map(function (r) { return Number(r.remainingWan.toFixed(1)); });
+
+      if (loanChartInstance) {
+        loanChartInstance.data.labels = labels;
+        loanChartInstance.data.datasets[0].data = prinData;
+        loanChartInstance.data.datasets[1].data = intData;
+        loanChartInstance.data.datasets[2].data = remData;
+        loanChartInstance.update();
+        return;
+      }
+
+      loanChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: `償還本金（萬）`,
+              data: prinData,
+              backgroundColor: COLOR.data1,
+              stack: 'pay',
+              order: 2
+            },
+            {
+              label: `利息支出（萬）`,
+              data: intData,
+              backgroundColor: COLOR.data2,
+              stack: 'pay',
+              order: 2
+            },
+            {
+              label: `期末剩餘本金（萬）`,
+              data: remData,
+              type: 'line',
+              borderColor: COLOR.data3,
+              backgroundColor: COLOR.data3,
+              borderWidth: 2,
+              pointRadius: 1.5,
+              tension: 0.15,
+              yAxisID: 'y1',
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: { color: COLOR.onSurface, boxWidth: 12, font: { size: 12 } }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: COLOR.onSurfaceVar, maxTicksLimit: 10, font: { size: 11 } }
+            },
+            y: {
+              stacked: true,
+              title: { display: true, text: `年繳金額（萬元）`, color: COLOR.onSurfaceVar, font: { size: 11 } },
+              grid: { color: COLOR.outlineVar },
+              ticks: { color: COLOR.onSurfaceVar, font: { size: 11 } }
+            },
+            y1: {
+              position: 'right',
+              title: { display: true, text: `剩餘本金（萬元）`, color: COLOR.data3, font: { size: 11 } },
+              grid: { display: false },
+              ticks: { color: COLOR.data3, font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. Renovation Reference Cost Estimator
+    // =========================================================================
+    function syncRenoPingFromSlider(val) {
+      const numEl = document.getElementById('num-reno-ping');
+      if (numEl) numEl.value = val;
+      appState.reno.ping = Math.max(8, Number(val) || 25);
+      buildRenoTable();
+      calculateReno();
+      scheduleSaveState();
+    }
+
+    function syncRenoPingFromNumber(val) {
+      const sliderEl = document.getElementById('slider-reno-ping');
+      const v = Math.min(80, Math.max(8, Number(val) || 8));
+      if (sliderEl) sliderEl.value = Math.min(60, v);
+      appState.reno.ping = v;
+      buildRenoTable();
+      calculateReno();
+      scheduleSaveState();
+    }
+
+    function setRenoCondition(cond) {
+      appState.reno.condition = cond;
+      const prof = CONDITION_PROFILES[cond];
+      if (prof) {
+        appState.reno.items = JSON.parse(JSON.stringify(prof.prices));
+        appState.reno.enabled = JSON.parse(JSON.stringify(prof.enabled));
+        appState.reno.counts = JSON.parse(JSON.stringify(prof.counts));
+      }
+      updateConditionButtons();
+      buildRenoTable();
+      calculateReno();
+      scheduleSaveState();
+    }
+
+    function restoreConditionDefaults() {
+      setRenoCondition(appState.reno.condition);
+      showToast(`已恢復為「${CONDITION_PROFILES[appState.reno.condition].label}」市場參考單價。`);
+    }
+
+    function updateConditionButtons() {
+      const cond = appState.reno.condition;
+      ['new', 'mid', 'old'].forEach(function (k) {
+        const b = document.getElementById(`btn-cond-${k}`);
+        if (b) b.classList.toggle('is-active', k === cond);
+      });
+      const descEl = document.getElementById('reno-cond-desc');
+      if (descEl && CONDITION_PROFILES[cond]) {
+        descEl.textContent = CONDITION_PROFILES[cond].desc;
+      }
+    }
+
+    function onRenoItemToggle(id, checked) {
+      appState.reno.enabled[id] = !!checked;
+      calculateReno();
+      scheduleSaveState();
+    }
+
+    function onRenoItemPriceChange(id, val) {
+      appState.reno.items[id] = Math.max(0, Number(val) || 0);
+      calculateReno();
+      scheduleSaveState();
+    }
+
+    function onRenoItemCountChange(id, val) {
+      appState.reno.counts[id] = Math.max(0, Number(val) || 0);
+      calculateReno();
+      scheduleSaveState();
+    }
+
+    function buildRenoTable() {
+      const tbody = document.getElementById('reno-tbody');
+      if (!tbody) return;
+
+      const ping = appState.reno.ping;
+      tbody.innerHTML = RENO_CATALOG.map(function (item) {
+        const checked = appState.reno.enabled[item.id] ? 'checked' : '';
+        const unitPrice = appState.reno.items[item.id] || 0;
+        let qtyHtml = '';
+        if (item.unitType === 'ping') {
+          qtyHtml = `<span style="color:var(--on-surface-variant);">${ping}</span>`;
+        } else if (item.unitType === 'count') {
+          const cnt = appState.reno.counts[item.id] || 0;
+          qtyHtml = `<input type="number" class="reno-qty-input" min="0" max="30" step="1" value="${cnt}" aria-label="${item.name}數量" oninput="onRenoItemCountChange('${item.id}', this.value)">`;
+        } else {
+          qtyHtml = `<span style="color:var(--on-surface-variant);">1</span>`;
+        }
+
+        return `<tr>
+          <td>
+            <input type="checkbox" class="reno-checkbox" ${checked} aria-label="納入${item.name}" onchange="onRenoItemToggle('${item.id}', this.checked)">
+          </td>
+          <td>
+            <div style="font-weight:500;">${item.name}<span class="item-tag">${item.tag}</span></div>
+            <div class="item-desc">${item.desc}｜<strong>${item.rangeText}</strong></div>
+          </td>
+          <td style="white-space:nowrap; color:var(--on-surface-variant);">${item.unitLabel}</td>
+          <td class="num-col">${qtyHtml}</td>
+          <td class="num-col">
+            <input type="number" class="reno-table-input" min="0" step="500" value="${unitPrice}" aria-label="${item.name}單價" oninput="onRenoItemPriceChange('${item.id}', this.value)">
+          </td>
+          <td class="num-col" id="reno-row-sub-${item.id}" style="font-weight:500;">0.0 萬</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function calculateReno() {
+      const contEl = document.getElementById('num-contingency-pct');
+      if (contEl) {
+        appState.reno.contingencyPct = Math.min(30, Math.max(0, Number(contEl.value) || 0));
+      }
+
+      const ping = appState.reno.ping;
+      const groups = { base: 0, finish: 0, equip: 0, risk: 0 };
+      let subtotalNtd = 0;
+
+      RENO_CATALOG.forEach(function (item) {
+        const isOn = !!appState.reno.enabled[item.id];
+        const price = appState.reno.items[item.id] || 0;
+        let qty = 1;
+        if (item.unitType === 'ping') qty = ping;
+        else if (item.unitType === 'count') qty = appState.reno.counts[item.id] || 0;
+
+        const rowNtd = isOn ? (qty * price) : 0;
+        subtotalNtd += rowNtd;
+        groups[item.group] += rowNtd;
+
+        const subCell = document.getElementById(`reno-row-sub-${item.id}`);
+        if (subCell) {
+          subCell.textContent = `${(rowNtd / 10000).toFixed(1)} 萬`;
+          subCell.style.opacity = isOn ? '1' : '0.45';
+        }
+      });
+
+      const contNtd = subtotalNtd * (appState.reno.contingencyPct / 100);
+      const grandNtd = subtotalNtd + contNtd;
+      const grandWan = grandNtd / 10000;
+      const perPingWan = ping > 0 ? grandWan / ping : 0;
+      const basePct = grandNtd > 0 ? (groups.base / grandNtd) * 100 : 0;
+
+      const subCell = document.getElementById('reno-subtotal-cell');
+      const contCell = document.getElementById('reno-cont-cell');
+      const contLbl = document.getElementById('reno-cont-label');
+      const grandCell = document.getElementById('reno-grand-cell');
+      if (subCell) subCell.textContent = `${(subtotalNtd / 10000).toFixed(1)} 萬`;
+      if (contCell) contCell.textContent = `${(contNtd / 10000).toFixed(1)} 萬`;
+      if (contLbl) contLbl.textContent = `${appState.reno.contingencyPct}`;
+      if (grandCell) grandCell.textContent = `${grandWan.toFixed(1)} 萬`;
+
+      const kpiTotal = document.getElementById('kpi-reno-total');
+      const kpiRange = document.getElementById('kpi-reno-range');
+      const kpiPing = document.getElementById('kpi-reno-per-ping');
+      const kpiBase = document.getElementById('kpi-reno-base-share');
+
+      if (kpiTotal) kpiTotal.textContent = `NT$ ${grandWan.toFixed(1)} 萬`;
+      if (kpiRange) {
+        kpiRange.textContent = `市場合理浮動區間（±12%）：${(grandWan * 0.88).toFixed(0)} – ${(grandWan * 1.12).toFixed(0)} 萬元`;
+      }
+      if (kpiPing) kpiPing.textContent = `${perPingWan.toFixed(1)} 萬 / 坪`;
+      if (kpiBase) kpiBase.textContent = `基礎工程（拆/水電/泥作/窗）佔比：${basePct.toFixed(0)}%`;
+
+      lastRenoCalc = {
+        subtotalWan: subtotalNtd / 10000,
+        contWan: contNtd / 10000,
+        grandWan: grandWan,
+        perPingWan: perPingWan,
+        groupsWan: {
+          base: groups.base / 10000,
+          finish: groups.finish / 10000,
+          equip: groups.equip / 10000,
+          riskAndCont: (groups.risk + contNtd) / 10000
+        }
+      };
+
+      renderRenoChart(lastRenoCalc.groupsWan);
+      // Live sync to Loan Cash threshold if enabled
+      if (appState.loan.syncReno) calculateLoan();
+      // Live sync room budget figure in Inspector
+      updateRoomInspector();
+    }
+
+    function renderRenoChart(g) {
+      const canvas = document.getElementById('renoChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const dataVals = [
+        Number(g.base.toFixed(1)),
+        Number(g.finish.toFixed(1)),
+        Number(g.equip.toFixed(1)),
+        Number(g.riskAndCont.toFixed(1))
+      ];
+
+      if (renoChartInstance) {
+        renoChartInstance.data.datasets[0].data = dataVals;
+        renoChartInstance.update();
+        return;
+      }
+
+      renoChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: [`基礎硬體（拆/水電/泥作/窗）`, `裝修面材（天花/地板/油漆）`, `系統櫃與廚衛設備`, `監工預備與鄰損風管`],
+          datasets: [{
+            label: `預估費用（萬元）`,
+            data: dataVals,
+            backgroundColor: [COLOR.data1, COLOR.data2, COLOR.data3, COLOR.data4],
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              grid: { color: COLOR.outlineVar },
+              ticks: { color: COLOR.onSurfaceVar, font: { size: 11 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: COLOR.onSurface, font: { size: 12 } }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. 2D Architectural Floor Plan (SVG) + 3D Perspective Model (Three.js)
+    // =========================================================================
+    function selectFloorLayout(layoutId) {
+      appState.plan.layoutId = layoutId;
+      const layout = FLOOR_LAYOUTS[layoutId];
+      if (layout) {
+        appState.plan.selectedRoomId = layout.rooms[0].id;
+      }
+      ['22', '30', '40'].forEach(function (tag) {
+        const b = document.getElementById(`btn-layout-${tag}`);
+        if (b) b.classList.toggle('btn-active', `apt${tag}` === layoutId);
+      });
+      renderPlan2D();
+      rebuild3DScene();
+      buildRoomChips();
+      updateRoomInspector();
+      scheduleSaveState();
+    }
+
+    function setPlanViewMode(mode) {
+      appState.plan.viewMode = mode;
+      const grid = document.getElementById('plan-stage-grid');
+      if (grid) {
+        grid.classList.remove('mode-2d', 'mode-3d');
+        if (mode === '2d') grid.classList.add('mode-2d');
+        if (mode === '3d') grid.classList.add('mode-3d');
+      }
+      ['both', '2d', '3d'].forEach(function (m) {
+        const btn = document.getElementById(`btn-view-${m}`);
+        if (btn) btn.classList.toggle('is-active', m === mode);
+      });
+      setTimeout(resizeThreeRenderer, 60);
+      scheduleSaveState();
+    }
+
+    function syncPlanAreaToReno() {
+      const layout = FLOOR_LAYOUTS[appState.plan.layoutId];
+      if (!layout) return;
+      syncRenoPingFromNumber(layout.areaPing);
+      showToast(`已將「${layout.name}」的室內實坪 ${layout.areaPing} 坪同步至裝潢預算試算！`);
+    }
+
+    function selectRoom(roomId) {
+      appState.plan.selectedRoomId = roomId;
+      renderPlan2D();
+      highlight3DRoom(roomId);
+      buildRoomChips();
+      updateRoomInspector();
+      scheduleSaveState();
+    }
+
+    function buildRoomChips() {
+      const bar = document.getElementById('room-chip-bar');
+      const layout = FLOOR_LAYOUTS[appState.plan.layoutId];
+      if (!bar || !layout) return;
+      bar.innerHTML = layout.rooms.map(function (r) {
+        const cls = r.id === appState.plan.selectedRoomId ? 'room-chip is-active' : 'room-chip';
+        return `<button type="button" class="${cls}" onclick="selectRoom('${r.id}')">${r.name}</button>`;
+      }).join('');
+    }
+
+    function updateRoomInspector() {
+      const layout = FLOOR_LAYOUTS[appState.plan.layoutId];
+      if (!layout) return;
+      const room = layout.rooms.find(function (r) { return r.id === appState.plan.selectedRoomId; }) || layout.rooms[0];
+      if (!room) return;
+
+      const areaM2 = room.w * room.d;
+      const areaPing = areaM2 * 0.3025;
+      const renoGrandWan = lastRenoCalc ? lastRenoCalc.grandWan : 200;
+      const roomBudgetWan = renoGrandWan * room.budgetShare;
+
+      const kEl = document.getElementById('insp-room-kicker');
+      const tEl = document.getElementById('insp-room-title');
+      const dEl = document.getElementById('insp-room-desc');
+      const sEl = document.getElementById('insp-room-size');
+      const bEl = document.getElementById('insp-room-budget');
+      const tipsEl = document.getElementById('insp-room-tips');
+
+      if (kEl) kEl.textContent = `選中空間｜${layout.name}`;
+      if (tEl) tEl.textContent = room.name;
+      if (dEl) dEl.textContent = room.desc;
+      if (sEl) sEl.textContent = `${room.w.toFixed(1)}m × ${room.d.toFixed(1)}m（約 ${areaPing.toFixed(1)} 坪）`;
+      if (bEl) bEl.textContent = `約 ${Math.round(room.budgetShare * 100)}%（約 ${roomBudgetWan.toFixed(1)} 萬元）`;
+      if (tipsEl) {
+        tipsEl.innerHTML = room.tips.map(function (t) { return `<li>${t}</li>`; }).join('');
+      }
+    }
+
+    function toggleMepLayer() {
+      const chk = document.getElementById('chk-layer-mep');
+      appState.plan.showMep = !!(chk && chk.checked);
+      renderPlan2D();
+      rebuild3DScene();
+      scheduleSaveState();
+    }
+
+    function renderPlan2D() {
+      const svg = document.getElementById('floorplan-svg');
+      const layout = FLOOR_LAYOUTS[appState.plan.layoutId];
+      if (!svg || !layout) return;
+
+      const chkDim = document.getElementById('chk-layer-dim');
+      const chkMep = document.getElementById('chk-layer-mep');
+      appState.plan.showDim = chkDim ? chkDim.checked : true;
+      appState.plan.showMep = chkMep ? chkMep.checked : true;
+
+      const subEl = document.getElementById('plan-2d-subtitle');
+      if (subEl) subEl.textContent = layout.subtitle;
+
+      const pad = 48;
+      const vw = 640;
+      const vh = 480;
+      const scale = Math.min((vw - pad * 2) / layout.widthM, (vh - pad * 2) / layout.depthM);
+      const ox = (vw - layout.widthM * scale) / 2;
+      const oy = (vh - layout.depthM * scale) / 2;
+
+      const sx = function (mx) { return ox + mx * scale; };
+      const sy = function (my) { return oy + my * scale; };
+      const sw = function (mw) { return mw * scale; };
+
+      let parts = [];
+
+      // Subtle architectural grid
+      parts.push(`<rect x="0" y="0" width="${vw}" height="${vh}" fill="${COLOR.archFloor}" />`);
+
+      // Overall dimension lines
+      if (appState.plan.showDim) {
+        const topY = oy - 22;
+        parts.push(`<line x1="${ox}" y1="${topY}" x2="${ox + sw(layout.widthM)}" y2="${topY}" stroke="${COLOR.onSurfaceVar}" stroke-width="1" />`);
+        parts.push(`<line x1="${ox}" y1="${topY - 5}" x2="${ox}" y2="${topY + 5}" stroke="${COLOR.onSurfaceVar}" stroke-width="1" />`);
+        parts.push(`<line x1="${ox + sw(layout.widthM)}" y1="${topY - 5}" x2="${ox + sw(layout.widthM)}" y2="${topY + 5}" stroke="${COLOR.onSurfaceVar}" stroke-width="1" />`);
+        parts.push(`<rect x="${vw / 2 - 34}" y="${topY - 9}" width="68" height="18" fill="${COLOR.archFloor}" />`);
+        parts.push(`<text x="${vw / 2}" y="${topY + 4}" text-anchor="middle" font-size="11" fill="${COLOR.onSurfaceVar}">${layout.widthM.toFixed(1)} m</text>`);
+
+        const leftX = ox - 22;
+        parts.push(`<line x1="${leftX}" y1="${oy}" x2="${leftX}" y2="${oy + sw(layout.depthM)}" stroke="${COLOR.onSurfaceVar}" stroke-width="1" />`);
+        parts.push(`<line x1="${leftX - 5}" y1="${oy}" x2="${leftX + 5}" y2="${oy}" stroke="${COLOR.onSurfaceVar}" stroke-width="1" />`);
+        parts.push(`<line x1="${leftX - 5}" y1="${oy + sw(layout.depthM)}" x2="${leftX + 5}" y2="${oy + sw(layout.depthM)}" stroke="${COLOR.onSurfaceVar}" stroke-width="1" />`);
+        parts.push(`<text x="${leftX - 6}" y="${vh / 2}" text-anchor="middle" font-size="11" fill="${COLOR.onSurfaceVar}" transform="rotate(-90 ${leftX - 6} ${vh / 2})">${layout.depthM.toFixed(1)} m</text>`);
+      }
+
+      // 1. Rooms fill & interactive hitboxes
+      layout.rooms.forEach(function (room) {
+        const isSel = room.id === appState.plan.selectedRoomId;
+        let fill = COLOR.archFloor;
+        if (room.kind === 'wet') fill = COLOR.archFloorWet;
+        if (room.kind === 'balcony') fill = COLOR.archFloorBalcony;
+        if (isSel) fill = COLOR.archFloorActive;
+
+        const rx = sx(room.x);
+        const ry = sy(room.y);
+        const rw = sw(room.w);
+        const rd = sw(room.d);
+
+        parts.push(`<g style="cursor:pointer;" onclick="selectRoom('${room.id}')">`);
+        parts.push(`<rect x="${rx}" y="${ry}" width="${rw}" height="${rd}" fill="${fill}" stroke="${isSel ? COLOR.primary : COLOR.archWall}" stroke-width="${isSel ? 2.5 : 1}" />`);
+
+        // Balcony tile hatch hint
+        if (room.kind === 'balcony') {
+          parts.push(`<rect x="${rx + 4}" y="${ry + 4}" width="${rw - 8}" height="${rd - 8}" fill="none" stroke="${COLOR.outlineVar}" stroke-dasharray="4 3" stroke-width="1" />`);
+        }
+
+        // Furniture silhouettes
+        (room.furniture || []).forEach(function (f) {
+          const fx = sx(f.x);
+          const fy = sy(f.y);
+          const fw = sw(f.w);
+          const fd = sw(f.d);
+          parts.push(`<rect x="${fx}" y="${fy}" width="${fw}" height="${fd}" rx="2" fill="${COLOR.archFurn}" stroke="${COLOR.archFurnStroke}" stroke-width="1" />`);
+          if (f.type === 'bed' || f.type === 'singlebed') {
+            parts.push(`<rect x="${fx + 4}" y="${fy + 4}" width="${fw - 8}" height="${Math.min(14, fd * 0.25)}" rx="1" fill="${COLOR.surfaceLow}" stroke="${COLOR.archFurnStroke}" stroke-width="0.8" />`);
+          }
+          if (f.type === 'shower') {
+            parts.push(`<line x1="${fx}" y1="${fy}" x2="${fx + fw}" y2="${fy + fd}" stroke="${COLOR.archFurnStroke}" stroke-width="0.8" stroke-dasharray="3 2" />`);
+            parts.push(`<line x1="${fx + fw}" y1="${fy}" x2="${fx}" y2="${fy + fd}" stroke="${COLOR.archFurnStroke}" stroke-width="0.8" stroke-dasharray="3 2" />`);
+          }
+        });
+
+        // Room labels
+        const cx = rx + rw / 2;
+        const cy = ry + rd / 2;
+        parts.push(`<rect x="${cx - 46}" y="${cy - 14}" width="92" height="28" rx="4" fill="${COLOR.surfaceLow}" fill-opacity="0.88" />`);
+        parts.push(`<text x="${cx}" y="${cy - 1}" text-anchor="middle" font-size="11.5" font-weight="${isSel ? '600' : '500'}" fill="${isSel ? COLOR.primary : COLOR.onSurface}">${room.name}</text>`);
+        if (appState.plan.showDim) {
+          const pingVal = (room.w * room.d * 0.3025).toFixed(1);
+          parts.push(`<text x="${cx}" y="${cy + 11}" text-anchor="middle" font-size="9.5" fill="${COLOR.onSurfaceVar}">${room.w.toFixed(1)}×${room.d.toFixed(1)}m (${pingVal}坪)</text>`);
+        }
+        parts.push(`</g>`);
+      });
+
+      // 2. Architectural Walls (outer thick walls + interior partitions)
+      parts.push(`<rect x="${ox}" y="${oy}" width="${sw(layout.widthM)}" height="${sw(layout.depthM)}" fill="none" stroke="${COLOR.archWall}" stroke-width="4" pointer-events="none" />`);
+      layout.rooms.forEach(function (room) {
+        parts.push(`<rect x="${sx(room.x)}" y="${sy(room.y)}" width="${sw(room.w)}" height="${sw(room.d)}" fill="none" stroke="${COLOR.archWall}" stroke-width="2" pointer-events="none" />`);
+      });
+
+      // 3. Windows & Doors
+      layout.rooms.forEach(function (room) {
+        (room.windows || []).forEach(function (win) {
+          if (win.side === 'top' || win.side === 'bottom') {
+            const wx = sx(win.x);
+            const wy = sy(win.y);
+            const ww = sw(win.w);
+            parts.push(`<rect x="${wx}" y="${wy - 3}" width="${ww}" height="6" fill="${COLOR.surfaceLow}" stroke="${COLOR.archGlass}" stroke-width="1.5" pointer-events="none" />`);
+            parts.push(`<line x1="${wx}" y1="${wy}" x2="${wx + ww}" y2="${wy}" stroke="${COLOR.primary}" stroke-width="1" pointer-events="none" />`);
+          } else {
+            const wx = sx(win.x);
+            const wy = sy(win.y);
+            const wh = sw(win.w);
+            parts.push(`<rect x="${wx - 3}" y="${wy}" width="6" height="${wh}" fill="${COLOR.surfaceLow}" stroke="${COLOR.archGlass}" stroke-width="1.5" pointer-events="none" />`);
+            parts.push(`<line x1="${wx}" y1="${wy}" x2="${wx}" y2="${wy + wh}" stroke="${COLOR.primary}" stroke-width="1" pointer-events="none" />`);
+          }
+        });
+
+        (room.doors || []).forEach(function (d) {
+          const dx = sx(d.x);
+          const dy = sy(d.y);
+          const dw = sw(d.w);
+          if (d.side === 'top' || d.side === 'bottom') {
+            parts.push(`<line x1="${dx}" y1="${dy}" x2="${dx + dw}" y2="${dy}" stroke="${COLOR.archFloor}" stroke-width="4" pointer-events="none" />`);
+            const syDir = d.side === 'top' ? 1 : -1;
+            parts.push(`<line x1="${dx}" y1="${dy}" x2="${dx}" y2="${dy + dw * syDir}" stroke="${COLOR.primary}" stroke-width="1.5" pointer-events="none" />`);
+            parts.push(`<path d="M ${dx} ${dy + dw * syDir} A ${dw} ${dw} 0 0 ${d.side === 'top' ? 0 : 1} ${dx + dw} ${dy}" fill="none" stroke="${COLOR.primary}" stroke-width="1" stroke-dasharray="3 2" pointer-events="none" />`);
+          } else {
+            parts.push(`<line x1="${dx}" y1="${dy}" x2="${dx}" y2="${dy + dw}" stroke="${COLOR.archFloor}" stroke-width="4" pointer-events="none" />`);
+            const sxDir = d.side === 'left' ? 1 : -1;
+            parts.push(`<line x1="${dx}" y1="${dy}" x2="${dx + dw * sxDir}" y2="${dy}" stroke="${COLOR.primary}" stroke-width="1.5" pointer-events="none" />`);
+            parts.push(`<path d="M ${dx + dw * sxDir} ${dy} A ${dw} ${dw} 0 0 ${d.side === 'left' ? 1 : 0} ${dx} ${dy + dw}" fill="none" stroke="${COLOR.primary}" stroke-width="1" stroke-dasharray="3 2" pointer-events="none" />`);
+          }
+        });
+      });
+
+      // 4. MEP & Waterproofing Layer
+      if (appState.plan.showMep) {
+        layout.rooms.forEach(function (room) {
+          (room.plumb || []).forEach(function (p) {
+            const px = sx(p.x);
+            const py = sy(p.y);
+            parts.push(`<circle cx="${px}" cy="${py}" r="5.5" fill="${COLOR.archPlumb}" stroke="${COLOR.surfaceLow}" stroke-width="1.5" pointer-events="none" />`);
+            parts.push(`<text x="${px + 8}" y="${py + 3}" font-size="9.5" font-weight="500" fill="${COLOR.archPlumb}" pointer-events="none">${p.label}</text>`);
+          });
+          (room.elec || []).forEach(function (e) {
+            const ex = sx(e.x);
+            const ey = sy(e.y);
+            parts.push(`<polygon points="${ex},${ey - 6} ${ex + 6},${ey + 5} ${ex - 6},${ey + 5}" fill="${COLOR.archElec}" stroke="${COLOR.surfaceLow}" stroke-width="1.2" pointer-events="none" />`);
+            parts.push(`<text x="${ex + 9}" y="${ey + 4}" font-size="9.5" font-weight="500" fill="${COLOR.archElec}" pointer-events="none">${e.label}</text>`);
+          });
+        });
+      }
+
+      // Compass Rose (North)
+      parts.push(`<g transform="translate(${vw - 32}, 32)" pointer-events="none">
+        <circle cx="0" cy="0" r="14" fill="${COLOR.surfaceLow}" stroke="${COLOR.outlineVar}" stroke-width="1" />
+        <polygon points="0,-10 3.5,2 0,-1 -3.5,2" fill="${COLOR.primary}" />
+        <text x="0" y="10" text-anchor="middle" font-size="8" font-weight="600" fill="${COLOR.onSurfaceVar}">N</text>
+      </g>`);
+
+      svg.innerHTML = parts.join('');
+    }
+
+    // =========================================================================
+    // 7. Three.js 3D Interactive Perspective Renderer
+    // =========================================================================
+    let threeScene = null;
+    let threeCamera = null;
+    let threeRenderer = null;
+    let threeHouseGroup = null;
+    let threeRoomMeshes = [];
+    let threeAnimId = null;
+
+    let camState = {
+      yaw: 42 * Math.PI / 180,
+      pitch: 46 * Math.PI / 180,
+      dist: 17,
+      dragging: false,
+      moved: false,
+      lastX: 0,
+      lastY: 0
+    };
+
+    function initThreeJS() {
+      const container = document.getElementById('three-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      try {
+        const w = Math.max(300, container.clientWidth);
+        const h = Math.max(320, container.clientHeight);
+
+        threeScene = new THREE.Scene();
+        threeScene.background = new THREE.Color(COLOR.archSceneBg);
+
+        threeCamera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+        threeRenderer = new THREE.WebGLRenderer({ antialias: true });
+        threeRenderer.setSize(w, h);
+        threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        // Keep hint div inside container, append canvas before it
+        container.insertBefore(threeRenderer.domElement, container.firstChild);
+        threeRenderer.domElement.style.display = 'block';
+        threeRenderer.domElement.style.width = '100%';
+        threeRenderer.domElement.style.height = '100%';
+
+        // Lighting
+        const ambient = new THREE.AmbientLight(0xffffff, 0.72);
+        threeScene.add(ambient);
+
+        const sunLight = new THREE.DirectionalLight(0xfffdf8, 0.75);
+        sunLight.position.set(12, 18, 10);
+        threeScene.add(sunLight);
+
+        const fillLight = new THREE.DirectionalLight(0xdce6ed, 0.35);
+        fillLight.position.set(-10, 8, -8);
+        threeScene.add(fillLight);
+
+        threeHouseGroup = new THREE.Group();
+        threeScene.add(threeHouseGroup);
+
+        // Pointer interaction for orbit + click raycast
+        const dom = threeRenderer.domElement;
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        dom.addEventListener('pointerdown', function (e) {
+          camState.dragging = true;
+          camState.moved = false;
+          camState.lastX = e.clientX;
+          camState.lastY = e.clientY;
+        });
+
+        window.addEventListener('pointermove', function (e) {
+          if (!camState.dragging) return;
+          const dx = e.clientX - camState.lastX;
+          const dy = e.clientY - camState.lastY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) camState.moved = true;
+          camState.yaw -= dx * 0.008;
+          camState.pitch = Math.max(0.22, Math.min(1.48, camState.pitch + dy * 0.007));
+          camState.lastX = e.clientX;
+          camState.lastY = e.clientY;
+          updateCameraPos();
+
+          // Sync slider
+          const deg = Math.round(((camState.yaw * 180 / Math.PI) % 360 + 360) % 360);
+          const sl = document.getElementById('slider-orbit-yaw');
+          if (sl) sl.value = deg;
+        });
+
+        window.addEventListener('pointerup', function (e) {
+          if (!camState.dragging) return;
+          const wasClick = !camState.moved;
+          camState.dragging = false;
+          if (wasClick && e.target === dom) {
+            const rect = dom.getBoundingClientRect();
+            mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(mouse, threeCamera);
+            const hits = raycaster.intersectObjects(threeRoomMeshes, false);
+            if (hits.length > 0 && hits[0].object.userData.roomId) {
+              selectRoom(hits[0].object.userData.roomId);
+            }
+          }
+        });
+
+        dom.addEventListener('wheel', function (e) {
+          e.preventDefault();
+          camState.dist = Math.max(9, Math.min(28, camState.dist + e.deltaY * 0.01));
+          updateCameraPos();
+        }, { passive: false });
+
+        window.addEventListener('resize', resizeThreeRenderer);
+
+        rebuild3DScene();
+        updateCameraPos();
+        startThreeLoop();
+      } catch (err) {
+        const hint = document.getElementById('three-hint');
+        if (hint) hint.textContent = `等角透視示意圖（軟體繪圖模式）— 可點選左側房間或切換剖切檢視`;
+        renderIsometricFallback();
+      }
+    }
+
+    function renderIsometricFallback() {
+      const svgEl = document.getElementById('iso-fallback-svg');
+      if (!svgEl) return;
+      svgEl.classList.remove('hidden');
+      const layout = FLOOR_LAYOUTS[appState.plan.layoutId];
+      if (!layout) return;
+      const scale = 28;
+      const cx = 320;
+      const cy = 110;
+      const wh = appState.plan.wallCutaway ? 24 : 42;
+      function iso(mx, my, mz) {
+        const rx = mx - layout.widthM / 2;
+        const ry = my - layout.depthM / 2;
+        return [
+          cx + (rx - ry) * scale * 0.866,
+          cy + (rx + ry) * scale * 0.5 - mz + 100
+        ];
+      }
+      const parts = [];
+      layout.rooms.forEach(function (room) {
+        const p1 = iso(room.x, room.y, 0);
+        const p2 = iso(room.x + room.w, room.y, 0);
+        const p3 = iso(room.x + room.w, room.y + room.d, 0);
+        const p4 = iso(room.x, room.y + room.d, 0);
+        const t1 = iso(room.x, room.y, wh);
+        const t2 = iso(room.x + room.w, room.y, wh);
+        const t3 = iso(room.x + room.w, room.y + room.d, wh);
+        const t4 = iso(room.x, room.y + room.d, wh);
+        let fCol = COLOR.archFloor;
+        if (room.kind === 'wet') fCol = COLOR.archFloorWet;
+        if (room.kind === 'balcony') fCol = COLOR.archFloorBalcony;
+        if (room.id === appState.plan.selectedRoomId) fCol = COLOR.archFloorActive;
+        parts.push(`<polygon points="${p1.join(',')} ${p2.join(',')} ${p3.join(',')} ${p4.join(',')}" fill="${fCol}" stroke="${COLOR.archWall}" stroke-width="1.2" style="cursor:pointer" onclick="selectRoom('${room.id}')" />`);
+        parts.push(`<polygon points="${p4.join(',')} ${p3.join(',')} ${t3.join(',')} ${t4.join(',')}" fill="${COLOR.surfaceLow}" fill-opacity="0.72" stroke="${COLOR.archWall}" stroke-width="1" pointer-events="none" />`);
+        parts.push(`<polygon points="${p3.join(',')} ${p2.join(',')} ${t2.join(',')} ${t3.join(',')}" fill="${COLOR.outlineVar}" fill-opacity="0.65" stroke="${COLOR.archWall}" stroke-width="1" pointer-events="none" />`);
+        const mid = iso(room.x + room.w / 2, room.y + room.d / 2, 2);
+        parts.push(`<text x="${mid[0]}" y="${mid[1]}" text-anchor="middle" font-size="11" font-weight="500" fill="${COLOR.onSurface}" pointer-events="none">${room.name}</text>`);
+      });
+      svgEl.innerHTML = parts.join('');
+    }
+
+    function resizeThreeRenderer() {
+      const container = document.getElementById('three-container');
+      if (!container || !threeRenderer || !threeCamera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      threeCamera.aspect = w / h;
+      threeCamera.zoom = Math.min(1, (w / h) / 1.3); // 窄螢幕自動縮小，避免模型被裁掉
+      threeCamera.updateProjectionMatrix();
+      threeRenderer.setSize(w, h);
+    }
+
+    function updateCameraPos() {
+      if (!threeCamera) return;
+      const x = camState.dist * Math.cos(camState.pitch) * Math.sin(camState.yaw);
+      const y = camState.dist * Math.sin(camState.pitch);
+      const z = camState.dist * Math.cos(camState.pitch) * Math.cos(camState.yaw);
+      threeCamera.position.set(x, y, z);
+      threeCamera.lookAt(0, 0.4, 0);
+    }
+
+    function setCameraPreset(preset) {
+      if (preset === 'iso') {
+        camState.yaw = 42 * Math.PI / 180;
+        camState.pitch = 46 * Math.PI / 180;
+        camState.dist = 17;
+      } else if (preset === 'low') {
+        camState.yaw = 28 * Math.PI / 180;
+        camState.pitch = 22 * Math.PI / 180;
+        camState.dist = 15;
+      } else if (preset === 'top') {
+        camState.yaw = 0;
+        camState.pitch = 1.47;
+        camState.dist = 18.5;
+      }
+      const deg = Math.round(((camState.yaw * 180 / Math.PI) % 360 + 360) % 360);
+      appState.plan.yawDeg = deg;
+      const sl = document.getElementById('slider-orbit-yaw');
+      if (sl) sl.value = deg;
+      updateCameraPos();
+      scheduleSaveState();
+    }
+
+    function syncOrbitYaw(degVal, skipSave) {
+      camState.yaw = (Number(degVal) || 0) * Math.PI / 180;
+      appState.plan.yawDeg = Number(degVal) || 0;
+      updateCameraPos();
+      if (!skipSave) scheduleSaveState();
+    }
+
+    function toggleWallCutaway() {
+      appState.plan.wallCutaway = !appState.plan.wallCutaway;
+      const btn = document.getElementById('btn-wall-cutaway');
+      if (btn) btn.textContent = appState.plan.wallCutaway ? `牆體半高剖切：開` : `牆體半高剖切：關（全高）`;
+      rebuild3DScene();
+      scheduleSaveState();
+    }
+
+    function highlight3DRoom(roomId) {
+      threeRoomMeshes.forEach(function (mesh) {
+        const isSel = mesh.userData.roomId === roomId;
+        const baseColor = mesh.userData.baseColor;
+        mesh.material.color.set(isSel ? COLOR.archFloorActive : baseColor);
+      });
+      if (!threeRenderer) renderIsometricFallback();
+    }
+
+    function rebuild3DScene() {
+      if (!threeHouseGroup || typeof THREE === 'undefined') {
+        if (!threeRenderer) renderIsometricFallback();
+        return;
+      }
+
+      while (threeHouseGroup.children.length > 0) {
+        const child = threeHouseGroup.children[0];
+        threeHouseGroup.remove(child);
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) child.material.dispose();
+      }
+      threeRoomMeshes = [];
+
+      const layout = FLOOR_LAYOUTS[appState.plan.layoutId];
+      if (!layout) return;
+
+      const halfW = layout.widthM / 2;
+      const halfD = layout.depthM / 2;
+      const wallH = appState.plan.wallCutaway ? 1.55 : 2.75;
+
+      // Base structural slab
+      const slabGeo = new THREE.BoxGeometry(layout.widthM + 0.3, 0.18, layout.depthM + 0.3);
+      const slabMat = new THREE.MeshLambertMaterial({ color: COLOR.outlineVar });
+      const slab = new THREE.Mesh(slabGeo, slabMat);
+      slab.position.set(0, -0.09, 0);
+      threeHouseGroup.add(slab);
+
+      const wallMat = new THREE.MeshLambertMaterial({ color: COLOR.surfaceLow });
+      const wallEdgeMat = new THREE.MeshBasicMaterial({ color: COLOR.archWall });
+      const furnMat = new THREE.MeshLambertMaterial({ color: COLOR.archFurn });
+      const glassMat = new THREE.MeshLambertMaterial({ color: COLOR.archGlass, transparent: true, opacity: 0.45 });
+
+      layout.rooms.forEach(function (room) {
+        const cx = (room.x + room.w / 2) - halfW;
+        const cz = (room.y + room.d / 2) - halfD;
+
+        let baseColor = COLOR.archFloor;
+        if (room.kind === 'wet') baseColor = COLOR.archFloorWet;
+        if (room.kind === 'balcony') baseColor = COLOR.archFloorBalcony;
+        const isSel = room.id === appState.plan.selectedRoomId;
+
+        const floorGeo = new THREE.BoxGeometry(room.w - 0.06, 0.05, room.d - 0.06);
+        const floorMat = new THREE.MeshLambertMaterial({ color: isSel ? COLOR.archFloorActive : baseColor });
+        const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+        floorMesh.position.set(cx, 0.025, cz);
+        floorMesh.userData = { roomId: room.id, baseColor: baseColor };
+        threeHouseGroup.add(floorMesh);
+        threeRoomMeshes.push(floorMesh);
+
+        // Walls around room (4 sides thin partitions)
+        const wt = 0.1;
+        const addWall = function (px, pz, w, d, h) {
+          const wg = new THREE.BoxGeometry(w, h, d);
+          const wm = new THREE.Mesh(wg, wallMat);
+          wm.position.set(px - halfW, h / 2, pz - halfD);
+          threeHouseGroup.add(wm);
+
+          // Top coping edge
+          const cg = new THREE.BoxGeometry(w, 0.04, d);
+          const cm = new THREE.Mesh(cg, wallEdgeMat);
+          cm.position.set(px - halfW, h + 0.02, pz - halfD);
+          threeHouseGroup.add(cm);
+        };
+
+        const hScale = room.kind === 'balcony' ? Math.min(1.05, wallH) : wallH;
+        addWall(room.x + room.w / 2, room.y, room.w, wt, hScale);
+        addWall(room.x + room.w / 2, room.y + room.d, room.w, wt, hScale);
+        addWall(room.x, room.y + room.d / 2, wt, room.d, hScale);
+        addWall(room.x + room.w, room.y + room.d / 2, wt, room.d, hScale);
+
+        // Furniture volumes
+        (room.furniture || []).forEach(function (f) {
+          let fh = 0.72;
+          if (f.type === 'sofa') fh = 0.78;
+          if (f.type === 'table') fh = 0.45;
+          if (f.type === 'bed' || f.type === 'singlebed') fh = 0.52;
+          if (f.type === 'wardrobe' || f.type === 'fridge') fh = 1.95;
+          if (f.type === 'counter' || f.type === 'washer') fh = 0.85;
+          if (f.type === 'toilet' || f.type === 'vanity') fh = 0.75;
+          if (f.type === 'shower') fh = 1.85;
+
+          const fGeo = new THREE.BoxGeometry(f.w, Math.min(fh, wallH + 0.15), f.d);
+          const fMat = f.type === 'shower' ? glassMat : furnMat;
+          const fMesh = new THREE.Mesh(fGeo, fMat);
+          fMesh.position.set((f.x + f.w / 2) - halfW, Math.min(fh, wallH + 0.15) / 2 + 0.05, (f.y + f.d / 2) - halfD);
+          threeHouseGroup.add(fMesh);
+        });
+
+        // MEP indicators in 3D
+        if (appState.plan.showMep) {
+          (room.plumb || []).forEach(function (p) {
+            const pg = new THREE.CylinderGeometry(0.12, 0.12, wallH * 0.9, 12);
+            const pm = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ color: COLOR.archPlumb }));
+            pm.position.set(p.x - halfW, (wallH * 0.9) / 2, p.y - halfD);
+            threeHouseGroup.add(pm);
+          });
+          (room.elec || []).forEach(function (e) {
+            const eg = new THREE.BoxGeometry(0.28, 0.45, 0.16);
+            const em = new THREE.Mesh(eg, new THREE.MeshLambertMaterial({ color: COLOR.archElec }));
+            em.position.set(e.x - halfW, 1.1, e.y - halfD);
+            threeHouseGroup.add(em);
+          });
+        }
+      });
+    }
+
+    function startThreeLoop() {
+      if (threeAnimId) cancelAnimationFrame(threeAnimId);
+      function animate() {
+        threeAnimId = requestAnimationFrame(animate);
+        if (threeRenderer && threeScene && threeCamera) {
+          threeRenderer.render(threeScene, threeCamera);
+        }
+      }
+      animate();
+    }
+
+    // =========================================================================
+    // 8. Presets, Export, Reset & Initialization
+    // =========================================================================
+    function applyPreset(key) {
+      if (key === 'oldApt') {
+        appState.loan.totalPrice = 1800;
+        appState.loan.ltv = 75;
+        appState.loan.years = 30;
+        appState.loan.graceYears = 3;
+        appState.loan.rate = 2.25;
+        appState.loan.familyIncome = 13;
+        appState.loan.swapMode = false;
+        appState.reno.ping = 30;
+        appState.reno.condition = 'old';
+        appState.plan.layoutId = 'apt30';
+        showToast(`已載入情境：台北 35 年老公寓全室翻新（30 坪三房）`);
+      } else if (key === 'swapRetire') {
+        appState.loan.totalPrice = 1600;
+        appState.loan.ltv = 50;
+        appState.loan.years = 20;
+        appState.loan.graceYears = 0;
+        appState.loan.rate = 2.25;
+        appState.loan.familyIncome = 9;
+        appState.loan.swapMode = true;
+        appState.loan.oldSale = 2600;
+        appState.loan.annuityYield = 4.5;
+        appState.reno.ping = 22;
+        appState.reno.condition = 'mid';
+        appState.plan.layoutId = 'apt22';
+        showToast(`已載入情境：熟齡「大屋換小屋」退休現金流與無障礙兩房`);
+      } else if (key === 'firstBuy') {
+        appState.loan.totalPrice = 1400;
+        appState.loan.ltv = 80;
+        appState.loan.years = 40;
+        appState.loan.graceYears = 5;
+        appState.loan.rate = 1.775;
+        appState.loan.familyIncome = 11;
+        appState.loan.swapMode = false;
+        appState.reno.ping = 22;
+        appState.reno.condition = 'new';
+        appState.plan.layoutId = 'apt22';
+        showToast(`已載入情境：首購新青安成家壓力測試（1,400 萬・40 年期）`);
+      }
+
+      const prof = CONDITION_PROFILES[appState.reno.condition];
+      if (prof) {
+        appState.reno.items = JSON.parse(JSON.stringify(prof.prices));
+        appState.reno.enabled = JSON.parse(JSON.stringify(prof.enabled));
+        appState.reno.counts = JSON.parse(JSON.stringify(prof.counts));
+      }
+      appState.plan.selectedRoomId = FLOOR_LAYOUTS[appState.plan.layoutId].rooms[0].id;
+
+      applyStateToDom();
+      scheduleSaveState();
+    }
+
+    function applyStateToDom() {
+      const L = appState.loan;
+      const setVal = function (id, v) {
+        const el = document.getElementById(id);
+        if (el) el.value = v;
+      };
+      const setChk = function (id, v) {
+        const el = document.getElementById(id);
+        if (el) el.checked = !!v;
+      };
+
+      setVal('num-total-price', L.totalPrice);
+      setVal('slider-total-price', Math.min(6000, Math.max(500, L.totalPrice)));
+      setVal('num-ltv', L.ltv);
+      setVal('slider-ltv', L.ltv);
+      setVal('select-loan-years', L.years);
+      setVal('select-grace-years', L.graceYears);
+      setVal('num-rate', L.rate);
+      setVal('slider-rate', Math.min(4.5, Math.max(1.5, L.rate)));
+      setVal('num-family-income', L.familyIncome);
+      setChk('chk-sync-reno', L.syncReno);
+      setChk('chk-swap-mode', L.swapMode);
+      setVal('num-old-sale', L.oldSale);
+      setVal('num-annuity-yield', L.annuityYield);
+
+      const swapBox = document.getElementById('swap-inputs-box');
+      const swapOut = document.getElementById('swap-output-panel');
+      if (swapBox) swapBox.classList.toggle('hidden', !L.swapMode);
+      if (swapOut) swapOut.classList.toggle('hidden', !L.swapMode);
+
+      const b1 = document.getElementById('btn-method-equal-pi');
+      const b2 = document.getElementById('btn-method-equal-p');
+      if (b1) b1.classList.toggle('is-active', L.method === 'equal_pi');
+      if (b2) b2.classList.toggle('is-active', L.method === 'equal_p');
+
+      const wrap = document.getElementById('schedule-table-wrap');
+      const btnSch = document.getElementById('btn-toggle-schedule');
+      if (wrap) wrap.classList.toggle('hidden', !L.showSchedule);
+      if (btnSch) btnSch.textContent = L.showSchedule ? `收合年度表` : `展開完整年度表`;
+
+      // Reno DOM
+      setVal('num-reno-ping', appState.reno.ping);
+      setVal('slider-reno-ping', Math.min(60, Math.max(8, appState.reno.ping)));
+      setVal('num-contingency-pct', appState.reno.contingencyPct);
+      updateConditionButtons();
+      buildRenoTable();
+
+      // Plan DOM
+      setChk('chk-layer-dim', appState.plan.showDim);
+      setChk('chk-layer-mep', appState.plan.showMep);
+      setVal('slider-orbit-yaw', appState.plan.yawDeg);
+      const cutBtn = document.getElementById('btn-wall-cutaway');
+      if (cutBtn) cutBtn.textContent = appState.plan.wallCutaway ? `牆體半高剖切：開` : `牆體半高剖切：關（全高）`;
+
+      ['22', '30', '40'].forEach(function (tag) {
+        const b = document.getElementById(`btn-layout-${tag}`);
+        if (b) b.classList.toggle('btn-active', `apt${tag}` === appState.plan.layoutId);
+      });
+      setPlanViewMode(appState.plan.viewMode);
+
+      // Compute both & render
+      calculateReno();
+      calculateLoan();
+      renderPlan2D();
+      rebuild3DScene();
+      syncOrbitYaw(appState.plan.yawDeg, true);
+      if (!threeRenderer) renderIsometricFallback();
+      buildRoomChips();
+      updateRoomInspector();
+    }
+
+    function exportSummaryCsv() {
+      const L = appState.loan;
+      const R = appState.reno;
+      const lines = [
+        `項目,數值,單位/備註`,
+        `房屋總價,${L.totalPrice},萬元`,
+        `貸款成數,${L.ltv},%`,
+        `貸款本金,${lastLoanCalc ? lastLoanCalc.principalWan.toFixed(1) : 0},萬元`,
+        `貸款年期,${L.years},年`,
+        `寬限期,${L.graceYears},年`,
+        `年利率,${L.rate},%`,
+        `寬限後每月應繳,${lastLoanCalc ? Math.round(lastLoanCalc.monthlyAfterFirst) : 0},元`,
+        `房貸收支比,${lastLoanCalc ? lastLoanCalc.dtiPct.toFixed(1) : 0},%`,
+        `總利息支出,${lastLoanCalc ? lastLoanCalc.totalInterestWan.toFixed(1) : 0},萬元`,
+        `室內裝潢實坪,${R.ping},坪`,
+        `屋況等級,${CONDITION_PROFILES[R.condition].label},`,
+        `裝潢預估總預算,${lastRenoCalc ? lastRenoCalc.grandWan.toFixed(1) : 0},萬元`,
+        `平均每坪造價,${lastRenoCalc ? lastRenoCalc.perPingWan.toFixed(1) : 0},萬元/坪`
+      ];
+      RENO_CATALOG.forEach(function (item) {
+        if (R.enabled[item.id]) {
+          let qty = item.unitType === 'ping' ? R.ping : (item.unitType === 'count' ? (R.counts[item.id] || 0) : 1);
+          lines.push(`${item.name},${((qty * (R.items[item.id] || 0)) / 10000).toFixed(1)},萬元（${qty} ${item.unitLabel}）`);
+        }
+      });
+
+      const csvContent = '\uFEFF' + lines.join('\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: '住宅空間與貸款裝潢試算明細.csv'
+        });
+        showToast(`已匯出「住宅空間與貸款裝潢試算明細.csv」。`);
+      } else {
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '住宅空間與貸款裝潢試算明細.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function handleResetAll(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.classList.add('btn-danger-armed');
+        btn.textContent = `再點一次確認重設`;
+        setTimeout(function () {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.classList.remove('btn-danger-armed');
+            btn.textContent = `重設預設值`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.classList.remove('btn-danger-armed');
+      btn.textContent = `重設預設值`;
+
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      applyStateToDom();
+      scheduleSaveState();
+      showToast(`所有試算參數與模型視角已重設為預設值。`);
+    }
+
+    // Boot Sequence
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.loan && saved.reno && saved.plan) {
+            appState = saved;
+          }
+        }
+      } catch (err) {
+        // Fallback to default state
+      }
+
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+
+      initThreeJS();
+      applyStateToDom();
+
+      // Anchor nav smooth highlight
+      const navLinks = document.querySelectorAll('.anchor-link');
+      navLinks.forEach(function (link) {
+        link.addEventListener('click', function () {
+          navLinks.forEach(function (l) { l.classList.remove('is-active'); });
+          link.classList.add('is-active');
+        });
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+<script>
+  // 手機卡片式表格：把欄位名稱帶到每一格
+  (function () {
+    function label(t) {
+      const heads = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+      t.querySelectorAll('tbody tr').forEach(tr => [...tr.cells].forEach((td, i) => {
+        if (td.colSpan === 1 && heads[i]) td.dataset.label = heads[i];
+      }));
+    }
+    document.querySelectorAll('table.haven-table').forEach(t => {
+      label(t);
+      new MutationObserver(() => label(t)).observe(t, { childList: true, subtree: true });
+    });
+    const box = document.getElementById('three-container');
+    if (box && window.ResizeObserver) new ResizeObserver(() => resizeThreeRenderer()).observe(box);
+  })();
+</script>
+</body>
+</html>
